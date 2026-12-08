@@ -1,0 +1,392 @@
+{
+  "generated_on": "2026-11-25",
+  "eur_chf": {
+    "rate": 0.93703,
+    "year": 2025,
+    "source": "https://data.snb.ch/api/cube/devkua/data/csv/en",
+    "label": "ASSUMPTION (rate) / DATA (SNB series)",
+    "note": "Collection year of freMTPL2 is not documented; SNB annual average of the latest complete year.",
+    "rate_2005": 1.54809,
+    "min_2000_on": 0.93703,
+    "max_2000_on": 1.64266,
+    "year_min": 2025,
+    "year_max": 2007
+  },
+  "frequency": {
+    "baseline": {
+      "lambda_hat": 0.07387997883540812,
+      "se": 0.00045712172590999217,
+      "ci_low": 0.07298403671607374,
+      "ci_high": 0.07477592095474249,
+      "total_claims": 26121,
+      "total_exposure": 353559.9280312884,
+      "n_policies": 668626
+    },
+    "variants": [
+      {
+        "variant": "Baseline (artefact block removed, caps)",
+        "lambda_hat": 0.07387997883540812,
+        "se": 0.00045712172590999217,
+        "ci_low": 0.07298403671607374,
+        "ci_high": 0.07477592095474249,
+        "total_claims": 26121,
+        "total_exposure": 353559.9280312884,
+        "n_policies": 668626,
+        "note": "used in the model"
+      },
+      {
+        "variant": "Raw table (no removal, exposure capped)",
+        "lambda_hat": 0.10074224069489576,
+        "se": 0.000530207632458203,
+        "ci_low": 0.09970305283094943,
+        "ci_high": 0.10178142855884209,
+        "total_claims": 36102,
+        "total_exposure": 358360.1054629824,
+        "n_policies": 678013,
+        "note": "includes the low-IDpol block where every policy has a claim"
+      },
+      {
+        "variant": "Counts rebuilt from freMTPL2sev (all policies)",
+        "lambda_hat": 0.07368286703087704,
+        "se": 0.0004534437604060298,
+        "ci_low": 0.0727941335914668,
+        "ci_high": 0.07457160047028727,
+        "total_claims": 26405,
+        "total_exposure": 358360.1054629824,
+        "n_policies": 678013,
+        "note": "Wuthrich & Merz (2023) treatment"
+      }
+    ],
+    "intercept_check": {
+      "lambda_closed_form": 0.07387997883540812,
+      "lambda_glm": 0.07387997883548678,
+      "abs_diff": 7.865930129469234e-14,
+      "se_closed_form": 0.00045712172590999217,
+      "se_glm_delta_method": 0.0004571217258647417,
+      "pearson_dispersion": 1.7328804412533965
+    },
+    "claim_count_distribution": {
+      "0": 643953,
+      "1": 23313,
+      "2": 1285,
+      "3": 62,
+      "4": 13
+    },
+    "empirical_by_driver_age": {
+      "18-20": 0.23877719625658372,
+      "21-25": 0.13178497103659678,
+      "26-30": 0.08183685153011655,
+      "31-40": 0.06927856449649768,
+      "41-50": 0.07578633468803633,
+      "51-60": 0.0685695807580606,
+      "61-70": 0.06197763846937269,
+      "71+": 0.05954363098302387
+    },
+    "glm": {
+      "formula": "ClaimNb ~ C(DrivAgeBand, Treatment('41-50')) + C(VehAgeBand, Treatment('4-7')) + C(VehPowerGroup, Treatment('6')) + C(VehGas, Treatment('Regular')) + logDensity",
+      "coef": {
+        "Intercept": -3.258816684087333,
+        "C(DrivAgeBand, Treatment('41-50'))[T.18-20]": 1.211913596874033,
+        "C(DrivAgeBand, Treatment('41-50'))[T.21-25]": 0.5617515859525373,
+        "C(DrivAgeBand, Treatment('41-50'))[T.26-30]": 0.05550497351659839,
+        "C(DrivAgeBand, Treatment('41-50'))[T.31-40]": -0.10361465676923579,
+        "C(DrivAgeBand, Treatment('41-50'))[T.51-60]": -0.09842299476536065,
+        "C(DrivAgeBand, Treatment('41-50'))[T.61-70]": -0.1787328144500174,
+        "C(DrivAgeBand, Treatment('41-50'))[T.71+]": -0.17018544500196692,
+        "C(VehAgeBand, Treatment('4-7'))[T.0]": -0.15059127494410654,
+        "C(VehAgeBand, Treatment('4-7'))[T.1-3]": -0.09507853493334954,
+        "C(VehAgeBand, Treatment('4-7'))[T.13+]": -0.20032414352595596,
+        "C(VehAgeBand, Treatment('4-7'))[T.8-12]": -0.0064248068861210445,
+        "C(VehPowerGroup, Treatment('6'))[T.4]": -0.09565042031990247,
+        "C(VehPowerGroup, Treatment('6'))[T.5]": -0.012999843344246153,
+        "C(VehPowerGroup, Treatment('6'))[T.7]": -0.013403725437451906,
+        "C(VehPowerGroup, Treatment('6'))[T.8]": -0.02026388396897164,
+        "C(VehPowerGroup, Treatment('6'))[T.9+]": 0.10124396917159917,
+        "C(VehGas, Treatment('Regular'))[T.Diesel]": 0.17402937910580188,
+        "logDensity": 0.11090759751864021
+      },
+      "se": {
+        "Intercept": 0.03074320383116563,
+        "C(DrivAgeBand, Treatment('41-50'))[T.18-20]": 0.04238446480258263,
+        "C(DrivAgeBand, Treatment('41-50'))[T.21-25]": 0.026842992468382263,
+        "C(DrivAgeBand, Treatment('41-50'))[T.26-30]": 0.02403514668802493,
+        "C(DrivAgeBand, Treatment('41-50'))[T.31-40]": 0.01804793707518249,
+        "C(DrivAgeBand, Treatment('41-50'))[T.51-60]": 0.018644886578123923,
+        "C(DrivAgeBand, Treatment('41-50'))[T.61-70]": 0.024144773308474195,
+        "C(DrivAgeBand, Treatment('41-50'))[T.71+]": 0.02837896467598166,
+        "C(VehAgeBand, Treatment('4-7'))[T.0]": 0.03258419632009576,
+        "C(VehAgeBand, Treatment('4-7'))[T.1-3]": 0.017636758910408317,
+        "C(VehAgeBand, Treatment('4-7'))[T.13+]": 0.019469028966666753,
+        "C(VehAgeBand, Treatment('4-7'))[T.8-12]": 0.016909489683766713,
+        "C(VehPowerGroup, Treatment('6'))[T.4]": 0.02135160377856433,
+        "C(VehPowerGroup, Treatment('6'))[T.5]": 0.019110874085251844,
+        "C(VehPowerGroup, Treatment('6'))[T.7]": 0.01874699265947302,
+        "C(VehPowerGroup, Treatment('6'))[T.8]": 0.028047791825642324,
+        "C(VehPowerGroup, Treatment('6'))[T.9+]": 0.02119694963346633,
+        "C(VehGas, Treatment('Regular'))[T.Diesel]": 0.013332917362457702,
+        "logDensity": 0.003393427158529771
+      },
+      "pearson_dispersion": 1.68891471856302,
+      "deviance": 166597.22284810262,
+      "aic": 216847.7837828959,
+      "n": 668626
+    },
+    "glm_with_bonusmalus": {
+      "coef_logBonusMalus": 2.0485074369088436,
+      "se_logBonusMalus": 0.027995465298044378,
+      "aic": 212359.9725899626,
+      "aic_baseline": 216847.7837828959
+    },
+    "negative_binomial_intercept": {
+      "lambda_nb": 0.07463209159538546,
+      "alpha": 1.648450937715352,
+      "alpha_se": 0.07106833096520983,
+      "loglik_nb": -109279.70579964417,
+      "loglik_poisson": -109799.02133049726,
+      "lr_statistic": 1038.631061706168,
+      "converged": true
+    },
+    "negative_binomial_glm": {
+      "alpha": 1.3878108928844104,
+      "alpha_se": 0.06428765116497631,
+      "loglik": -107978.34422130772,
+      "aic": 215996.68844261544,
+      "converged": true,
+      "aic_poisson": 216847.7837828959
+    },
+    "out_of_sample": {
+      "n_train": 535788,
+      "n_test": 132838,
+      "deviance_test_glm_per_policy": 0.2514826451645433,
+      "deviance_test_null_per_policy": 0.2559239503306949,
+      "total_observed_test": 5254,
+      "total_predicted_test": 5175.238187612629
+    },
+    "p_two_or_more_given_one": 0.036485176518082287,
+    "levels": {
+      "DrivAgeBand": [
+        "18-20",
+        "21-25",
+        "26-30",
+        "31-40",
+        "41-50",
+        "51-60",
+        "61-70",
+        "71+"
+      ],
+      "VehAgeBand": [
+        "0",
+        "1-3",
+        "4-7",
+        "8-12",
+        "13+"
+      ],
+      "VehPowerGroup": [
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9+"
+      ],
+      "VehGas": [
+        "Regular",
+        "Diesel"
+      ],
+      "reference": {
+        "DrivAgeBand": "41-50",
+        "VehAgeBand": "4-7",
+        "VehPowerGroup": "6",
+        "VehGas": "Regular"
+      }
+    }
+  },
+  "severity": {
+    "currency_of_data": "EUR (assumed; the CASdatasets manual states no currency)",
+    "lognormal_eur": {
+      "mu": 6.847652064721897,
+      "sigma": 1.1283953159593547,
+      "se_mu": 0.006979646153145382,
+      "se_sigma": 0.004935355125171699,
+      "n": 26137,
+      "mean": 1779.8601259319908,
+      "median": 941.6673350708173,
+      "loglik": -219221.13786159267
+    },
+    "lognormal_chf": {
+      "mu": 6.78261208454142,
+      "sigma": 1.1283953159593547,
+      "se_mu": 0.006979646153145382,
+      "se_sigma": 0.004935355125171699,
+      "n": 26137,
+      "mean": 1667.7823338020532,
+      "median": 882.370542981408,
+      "loglik": -219221.13786159267
+    },
+    "gamma_eur": {
+      "shape": 0.68926495043391,
+      "scale": 3289.4494268033172,
+      "mean": 2267.302196120442,
+      "loglik": -226691.28874888067,
+      "aic": 453386.57749776135
+    },
+    "loglik_difference_lognormal_minus_gamma": 7470.150887288008,
+    "sensitivity_fits_eur": {
+      "all_amounts": {
+        "mu": 6.847652064721897,
+        "sigma": 1.1283953159593547,
+        "se_mu": 0.006979646153145382,
+        "se_sigma": 0.004935355125171699,
+        "n": 26137,
+        "mean": 1779.8601259319908,
+        "median": 941.6673350708173,
+        "loglik": -219221.13786159267
+      },
+      "without_conventional_spikes": {
+        "mu": 6.695942540976615,
+        "sigma": 1.4990391503532658,
+        "se_mu": 0.01254393127254423,
+        "se_sigma": 0.008869898865554024,
+        "n": 14281,
+        "mean": 2488.665067241221,
+        "median": 809.1162000941185,
+        "loglik": -121669.91296889233
+      },
+      "below_99th_percentile": {
+        "mu": 6.80902112069286,
+        "sigma": 1.0626724818906284,
+        "se_mu": 0.006606314659651191,
+        "se_sigma": 0.0046713698944914565,
+        "n": 25875,
+        "mean": 1593.4512216707321,
+        "median": 905.983524222601,
+        "loglik": -214471.31823453103
+      }
+    },
+    "empirical_mean_eur": 2267.302196120442,
+    "empirical_median_eur": 1172.0,
+    "p99_eur": 16360.648399999995,
+    "n_claims": 26137,
+    "spikes_total_share": 0.45360982515208326,
+    "spikes": [
+      {
+        "amount": 1204.0,
+        "count": 4792,
+        "share": 0.18334162298657075
+      },
+      {
+        "amount": 1128.12,
+        "count": 2975,
+        "share": 0.11382331560622871
+      },
+      {
+        "amount": 1172.0,
+        "count": 2071,
+        "share": 0.07923633163714275
+      },
+      {
+        "amount": 1128.0,
+        "count": 831,
+        "share": 0.03179400849370624
+      },
+      {
+        "amount": 602.0,
+        "count": 433,
+        "share": 0.01656655316218388
+      },
+      {
+        "amount": 1320.0,
+        "count": 175,
+        "share": 0.006695489153307571
+      },
+      {
+        "amount": 556.14,
+        "count": 154,
+        "share": 0.005892030454910663
+      },
+      {
+        "amount": 586.0,
+        "count": 103,
+        "share": 0.003940773615946742
+      },
+      {
+        "amount": 564.06,
+        "count": 92,
+        "share": 0.0035199142977388378
+      },
+      {
+        "amount": 1500.0,
+        "count": 87,
+        "share": 0.0033286146076443356
+      },
+      {
+        "amount": 3204.0,
+        "count": 85,
+        "share": 0.003252094731606535
+      },
+      {
+        "amount": 1228.08,
+        "count": 58,
+        "share": 0.002219076405096224
+      }
+    ],
+    "large_claims": [
+      {
+        "cutoff": 5000,
+        "share_of_claims": 0.04602670543673719,
+        "share_of_total_amount": 0.5126444227520779,
+        "n_claims": 1203
+      },
+      {
+        "cutoff": 10000,
+        "share_of_claims": 0.018020430806902094,
+        "share_of_total_amount": 0.42572317342532384,
+        "n_claims": 471
+      },
+      {
+        "cutoff": 50000,
+        "share_of_claims": 0.003290354669625435,
+        "share_of_total_amount": 0.30005702147776314,
+        "n_claims": 86
+      },
+      {
+        "cutoff": 100000,
+        "share_of_claims": 0.0015686574587749167,
+        "share_of_total_amount": 0.24817586814078577,
+        "n_claims": 41
+      }
+    ]
+  },
+  "trace": {
+    "profile": {
+      "DrivAgeBand": "41-50",
+      "VehAgeBand": "4-7",
+      "VehPowerGroup": "6",
+      "VehGas": "Regular",
+      "density_range": [
+        200,
+        1000
+      ]
+    },
+    "n_rows_raw": 760,
+    "claims_raw": 40,
+    "n_rows": 750,
+    "first_IDpol": [
+      25012,
+      25013,
+      29692,
+      30036,
+      30037
+    ],
+    "claims": 29,
+    "exposure_years": 452.870122015119,
+    "lambda_cell_mle": 0.06403601957876974,
+    "lambda_cell_se": 0.01189119031119196,
+    "median_density": 418.0,
+    "app_density": 300,
+    "lambda_glm": 0.07235115419792952,
+    "threshold_lea_portfolio_lambda": 2517.847318127288,
+    "threshold_lea_cell_lambda": 2497.0705728966923,
+    "threshold_lea_glm_lambda": 2514.650118105125
+  }
+}

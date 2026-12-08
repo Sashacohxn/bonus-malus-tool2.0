@@ -1,0 +1,37 @@
+# Die Mobiliar / La Mobiliere -- premium level system (Praemienstufensystem),
+# motor vehicle liability (art. 8) and full-casco collision (art. 10).
+# Every value read in the general conditions edition 04.2022 on 2026-11-25.
+id: mobiliar
+name: "Mobiliar - Praemienstufensystem"
+insurer: "Die Mobiliar (La Mobiliere)"
+status: verified
+first_level: 0          # Mobiliar numbers its levels 0..24
+n_levels: 25
+# % of the base premium for levels 0, 1, ..., 24 (art. 8.4). [DATA]
+percentages: [35, 37, 39, 41, 43, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 110, 120, 130, 150, 170, 190, 210, 250]
+levels_up_per_claim: 5              # art. 8.3 "um 5 Stufen erhoeht"
+levels_down_per_claim_free_year: 1  # art. 8.2
+reimbursement_deadline_days: 30     # art. 8.3 no. 4
+reimbursement_deadline_event: "payment of the claim by Mobiliar ('die von uns bezahlten Schaeden innert 30 Tagen zurueckerstatten')"
+covers: "Liability (art. 8) and full-casco collision (art. 10) use the same table, each cover separately; the model uses liability only."
+protection:
+  available: true
+  effect: "With bonus protection the first claim per observation period does not affect the premium (Mobiliar guide pages)."
+  claims_covered_per_period: 1
+  eligibility: "Optional add-on for liability and collision; availability may depend on the level ('je nach Bonusstufe', Mobiliar flyer 2022). Not described in the 04.2022 general conditions."
+  price: "Not published ('sehr guenstig'); entered by the user as an assumption."
+  source: "https://www.mobiliar.ch/ratgeber/bonusschutz-autoversicherung"
+source:
+  document: "Die Mobiliar, Allgemeine Versicherungsbedingungen (AVB) Fahrzeugversicherung fuer Strassenfahrzeuge, art. 8 and 10"
+  edition: "04.2022"
+  url: "https://www.mobiliar.ch/media/8137/download?inline=1"
+  url_fr: "https://www.mobiliere.ch/media/8764/download?inline=1"
+  guide_page: "https://www.mobiliar.ch/ratgeber/praemienstufen-autoversicherung"
+  retrieved_on: "2026-11-25"
+notes:
+  - "Levels are set each insurance year; claims reported up to 4 months before the end of the insurance year count (art. 8.1)."
+  - "If the insurance starts less than 6 months before the end of the insurance year, the level is unchanged the next year (art. 8.2)."
+  - "No increase without fault of an insured person, for joyriding without fault, if Mobiliar pays nothing, or if the paid claims are reimbursed within 30 days (art. 8.3)."
+  - "No newer road-vehicle edition than 04.2022 was found on mobiliar.ch on 2026-11-25."
+todo_verify:
+  - "Bonus protection rules come from Mobiliar's guide pages, not from the general conditions; confirm them in the policy documents."

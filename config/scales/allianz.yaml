@@ -1,0 +1,42 @@
+# Allianz Suisse -- premium system T (bonus-malus), motor vehicle insurance.
+# Schema: see config/scales/README.md. Every value below was read in the
+# current general conditions (edition 06.2024) on 2026-11-25 and is identical
+# in the 2015 ELVIA edition named in the project brief.
+id: allianz_t
+name: "Allianz Suisse - system T"
+insurer: "Allianz Suisse"
+status: verified
+n_levels: 18
+# Premium of each level in % of the base premium (level 1 first). [DATA]
+percentages: [30, 34, 38, 42, 46, 50, 55, 60, 65, 70, 80, 90, 100, 120, 140, 160, 200, 240]
+levels_up_per_claim: 4            # "majore de quatre degres par evenement" (A5.1)
+levels_down_per_claim_free_year: 1 # "degre de prime immediatement inferieur" (A5.1)
+reimbursement_deadline_days: 30    # A5.2
+reimbursement_deadline_event: "announcement of the claim settlement (annonce du reglement du sinistre)"
+covers: "Liability and collision each have their own premium level ('de l'assurance concernee'); the model uses liability only."
+protection:
+  available: true
+  effect: "If insured when the claim occurs, the premium level stays unchanged in the next insurance period (A6)."
+  claims_covered_per_period: 1
+  further_claims: "Further claims in the same observation period follow A5 (normal increase)."
+  eligibility: "Add-on to liability or full casco; no minimum level stated in the general conditions."
+  price: "Not published (TODO(verify): obtain a quote); entered by the user as an assumption."
+  advice_page: "https://www.allianz.ch/fr/clients-prives/guide/mobilite/protection-bonus.html"
+source:
+  document: "Allianz Suisse, Conditions generales - L'assurance des vehicules, form SMAA603, articles A4-A6"
+  edition: "06.2024"
+  url: "https://www.allianz.ch/content/dam/onemarketing/azch/common/allianz/fr/allianz-assurance_des_vehicules-conditions_generales.pdf"
+  url_de: "https://www.allianz.ch/content/dam/onemarketing/azch/common/allianz/de/allianz-fahrzeugversicherung_allgemeine_bedingungen.pdf"
+  downloads_page: "https://www.allianz.ch/fr/clients-prives/offres/vehicules-voyages/telechargements.html"
+  previous_edition: "ELVIA 01.2015 (form SMAA503F): https://www.elvia.ch/content/dam/onemarketing/azch/common/elvia/fr/ELVIA-Assurace_des_vehicules-CG-pour-l-assurance-des-vehicules.pdf"
+  retrieved_on: "2026-11-25"
+notes:
+  - "Observation period: 12 months ending three months before the expiry of the insurance period (A5.1); the model aligns it with the policy year."
+  - "Claim-free observation period: next premium computed at the level immediately below, if liability or collision cover was in force for at least six months of the period (A5.1)."
+  - "A claim leading to an indemnity or a reserve raises the level of the cover concerned by four levels per event (A5.1)."
+  - "The increase is cancelled if the indemnity is reimbursed within 30 days of the announcement of the claim settlement (A5.2)."
+  - "No increase for liability claims without fault of the insured (pure causal liability) or for stolen vehicles (A5.4)."
+  - "Differences with the 2015 edition: 'par evenement' added; system Z no longer listed; 'casco complete' replaced by 'collision'; driving-lesson exemption (2015 A5.3) removed; 'protection du prix d'achat' added to A5.5. The scale and the +4 / -1 / 30-day rules are unchanged."
+  - "Wording difference for bonus protection: the French text limits it to one event per insurance period, the German text per observation period; both mean one claim per year in the model."
+  - "Allianz's advice page states that a customer changing insurer cannot keep the Allianz level: it is recalculated by the new insurer."
+todo_verify: []

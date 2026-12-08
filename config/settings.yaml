@@ -1,0 +1,55 @@
+# Global defaults of the model and the app. Every value is labelled:
+#   [DATA]        read from a documented source
+#   [ESTIMATED]   produced by the estimation pipeline (data/processed/estimates.json)
+#   [ASSUMPTION]  a modelling choice the user can change
+defaults:
+  discount_rate: 0.02          # [ASSUMPTION] 2 %/year real discount rate
+  horizon_years: 10            # [ASSUMPTION] future policy years after the claim year
+  base_premium_chf: 2000       # [ASSUMPTION] Lea's base premium (running example)
+  frequency_multiplier: 1.0    # [ASSUMPTION] under-reporting correction (range 0.5-2.0)
+  repair_cost_multiplier: 1.0  # [ASSUMPTION] Swiss vs French claim-cost level
+  sub_periods: 12              # [ASSUMPTION] extended model: monthly sub-periods
+  protection_price_chf: 75     # [ASSUMPTION] bonus protection price, CHF/year: midpoint of the "around CHF 50 to 100 per year" range quoted by moneyland.ch (no insurer publishes a price)
+  protection_price_pct: 0      # [ASSUMPTION] alternative: % of the annual premium
+
+lea:                           # running example of the brief
+  scale: allianz_t
+  level: 5                     # 46 % of the base premium
+  base_premium_chf: 2000       # pays CHF 920 per year
+  claim_chf: 1800
+  horizon_years: 10
+
+validation:
+  v1_expected:                 # hand calculation, 1 future year, r = 2 %, B = 2000
+    level_5: 450.98
+    level_1: 313.73
+  brute_force:
+    horizon_years: 3
+    start_levels: [1, 5, 15]
+    severity_values_chf: [300, 3000]
+    severity_probs: [0.6, 0.4]
+    claim_frequency: 0.3       # high on purpose so that every branch matters
+  monte_carlo:
+    n_histories: 200000
+    seed: 20261207
+    start_level: 5
+    horizon_years: 10
+  train_test_seed: 20261208
+  train_share: 0.8
+
+currency:
+  # The freMTPL2 collection year is not documented (CASdatasets: amounts "seen as at a
+  # recent date"), so EUR amounts are converted with the SNB annual average of the latest
+  # complete year. [ASSUMPTION on the year; the rate itself is DATA from SNB cube devkua]
+  eur_chf_year: 2025
+
+insurer_rule:                  # benchmark B1, see docs/benchmark_comparison.md
+  source_url: "https://www.allianz.ch/fr/clients-prives/guide/mobilite/systeme-bonus-malus.html"
+  source_url_de: "https://www.allianz.ch/de/privatkunden/ratgeber/mobilitaet/bonus-malus-system.html"
+  protection_page: "https://www.allianz.ch/fr/clients-prives/guide/mobilite/protection-bonus.html"
+  retrieved_on: "2026-11-25"
+  rule: "Look at the evolution of your premium: add up the extra premiums paid, with no further claim, until you are back at your former level, and compare with the amount you would pay yourself."
+  published_examples:          # used in tests/test_benchmarks.py
+    - {level: 1, base_premium: 1000, surcharge: 400}
+    - {level: 1, base_premium: 4000, surcharge: 1600}
+    - {level: 11, base_premium: 2500, surcharge: 5750}

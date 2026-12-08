@@ -1,0 +1,12 @@
+{
+  "retrieved_on": "2026-11-25",
+  "sources": {
+    "freMTPL2freq.csv.gz": "https://www.openml.org/d/41214",
+    "freMTPL2sev.csv.gz": "https://www.openml.org/d/41215"
+  },
+  "method": "sklearn.datasets.fetch_openml(data_id=..., as_frame=True, parser='auto')",
+  "sha256": {
+    "freMTPL2freq.csv.gz": "dbfb7028ec5cbdf79928762b6b593e3fe4e4abf2dae0a4d34bfcb6d3bd54f32c",
+    "freMTPL2sev.csv.gz": "15e68d9a9f050179b3b4e191c55c1e7c90b820cea4f6abcf00a69207bcde80c9"
+  }
+}

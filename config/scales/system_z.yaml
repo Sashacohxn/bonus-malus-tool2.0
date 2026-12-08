@@ -1,0 +1,25 @@
+# "System Z": no bonus-malus levels, the premium is always 100 % of the base.
+# Listed by Allianz/ELVIA in the 01.2015 edition (and the Allianz 09.2021
+# edition) of the general conditions, article A4; no longer listed in the
+# current 06.2024 edition. Kept as the "no bonus-malus" alternative scenario:
+# every optimal threshold is 0 (reporting is always optimal).
+id: system_z
+name: "System Z (no bonus-malus, always 100 %)"
+insurer: "Allianz Suisse / ELVIA (2015 edition)"
+status: hypothetical
+n_levels: 1
+percentages: [100]
+levels_up_per_claim: 0
+levels_down_per_claim_free_year: 0
+reimbursement_deadline_days: null
+protection:
+  available: false
+  claims_covered_per_period: 0
+source:
+  document: "ELVIA, Conditions generales pour l'assurance des vehicules, article A4 (system Z: 'aucun(e) - toujours 100%')"
+  edition: "01.2015"
+  url: "https://www.elvia.ch/content/dam/onemarketing/azch/common/elvia/fr/ELVIA-Assurace_des_vehicules-CG-pour-l-assurance-des-vehicules.pdf"
+  retrieved_on: "2026-11-25"
+notes:
+  - "Premium does not depend on claims history; reporting is always optimal (threshold 0)."
+  - "Not offered in the current Allianz edition (06.2024): used only as a comparison scenario."

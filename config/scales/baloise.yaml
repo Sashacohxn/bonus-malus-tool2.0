@@ -1,0 +1,29 @@
+# BaloiseDirect -- bonus-malus system, motor vehicle liability (article A4).
+# Additional real Swiss scale (+4 per claim like Allianz, but 25 levels).
+# Every value read in the general conditions edition 2025 on 2026-11-25.
+id: baloise_direct
+name: "BaloiseDirect - bonus-malus system"
+insurer: "Baloise (BaloiseDirect)"
+status: verified
+first_level: 0
+n_levels: 25
+# % of the base premium for levels 0..24 (A4.7). Liability uses levels 0-24. [DATA]
+percentages: [30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 90, 100, 110, 120, 130, 140, 155, 170, 185, 200, 215, 230, 250, 270]
+levels_up_per_claim: 4              # A4.4, claim with fault
+levels_down_per_claim_free_year: 1  # A4.3
+reimbursement_deadline_days: 30     # A4.5
+reimbursement_deadline_event: "knowledge of the claim settlement ('innert 30 Tagen nach Kenntnis der Schadenerledigung')"
+covers: "Each module (liability, collision) has its own level; the highest level is 24 in liability and 15 in collision (A4.8). The model uses liability only."
+protection:
+  available: true
+  effect: "The level does not change after the first claim per module and observation period; further claims in the same year are upgraded (A4.9)."
+  claims_covered_per_period: 1
+  price: "Not published; entered by the user as an assumption."
+source:
+  document: "BaloiseDirect Motorfahrzeug, Vertragsbedingungen, article A4"
+  edition: "2025"
+  url: "https://www.baloise.ch/dam/baloise-ch/privatkunden/documents/de/vertragsbedingungen/240_1217_d.pdf"
+  retrieved_on: "2026-11-25"
+notes:
+  - "A recognised one-day driving-safety course credits two levels, once every five years (A4.6); not modelled."
+  - "Claims caused by unknown third parties or scratching are upgraded regardless of fault (A4.4)."

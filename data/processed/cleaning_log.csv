@@ -1,0 +1,11 @@
+table,step,rows_before,rows_after,note
+freq,Raw freMTPL2freq (OpenML 41214),678013,678013,
+sev,Raw freMTPL2sev (OpenML 41215),26639,26639,
+freq,Drop duplicate IDpol,678013,678013,
+freq,Strip quotes from VehGas labels,678013,678013,
+freq,"Drop low-IDpol artefact block (IDpol <= 24,951)",678013,668626,"every policy in the block has ClaimNb >= 1; 9,942 claims removed"
+freq,Drop non-positive exposure,668626,668626,
+freq,Cap exposure at 1 year,668626,668626,"1,224 rows capped"
+freq,Cap ClaimNb at 4,668626,668626,"8 rows capped; total claims 26,160 -> 26,121"
+sev,Keep ClaimAmount > 0,26639,26639,
+sev,Inner join with cleaned frequency table,26639,26137,drops claims of policies absent from freMTPL2freq and of the artefact block

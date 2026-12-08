@@ -1,0 +1,12 @@
+{
+  "policies_with_count_mismatch": 9117,
+  "policies_with_claims_but_no_amount": 9116,
+  "claims_without_amount": 9657,
+  "max_IDpol_with_claims_but_no_amount": 5068217,
+  "share_of_no_amount_policies_with_IDpol_le_25000": 0.9975866608161474,
+  "sev_rows_without_policy": 195,
+  "total_claims_freq": 36102,
+  "artefact_block_end_IDpol": 24951,
+  "artefact_block_policies": 9387,
+  "total_rows_sev": 26639
+}

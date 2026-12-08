@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Should I report this claim? (offline backup)</title>
+<style>
+:root{--bg:#08131e;--panel:#111f2c;--line:#22384a;--ink:#e8f1f5;--muted:#8fa6b5;--mint:#6ae0bf;--amber:#f2b35b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px}h1{margin:.2em 0;font-size:28px}small{color:var(--mint);letter-spacing:.15em;font-weight:700}
+.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:300px 1fr;gap:18px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}input,select{width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:#0c1924;color:var(--ink);font-size:15px}
+.verdict{border-radius:18px;padding:20px;margin-bottom:16px;border:2px solid var(--mint);background:rgba(106,224,191,.1)}.verdict.report{border-color:var(--amber);background:rgba(242,179,91,.1)}
+.verdict .a{font-size:30px;font-weight:800;color:var(--mint)}.verdict.report .a{color:var(--amber)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.kpi{background:#0c1924;border:1px solid var(--line);border-radius:14px;padding:12px}.kpi b{display:block;font-size:22px;margin-top:4px}
+svg{width:100%;height:auto}#err{color:var(--amber)}
+</style></head><body><main>
+<small>HEC LAUSANNE · MATHEMATICS FOR ECONOMICS AND FINANCE · SASHA &amp; MALO</small>
+<h1>Should I report this claim?</h1>
+<p class="muted">Offline backup of the Streamlit app. Same baseline model and estimates: Bellman equation solved by backward induction, λ̂ = 0.0739 claims/year (Poisson MLE, 668,626 freMTPL2 policies), lognormal claim size μ = 6.7826, σ = 1.1284 (CHF), at most one claim per year.</p>
+<div class="grid"><section class="panel">
+<label>Insurer [DATA]<select id="scale"><option value="allianz">Allianz Suisse (18 levels, +4)</option><option value="mobiliar">Mobiliar (25 levels, +5)</option></select></label>
+<label>Current level [ASSUMPTION]<select id="level"></select></label>
+<label>Base premium, CHF/year (100 %) [ASSUMPTION]<input id="B" type="number" value="2000" min="0"></label>
+<label>Claim paid by the insurer, CHF [ASSUMPTION]<input id="X" type="number" value="1800" min="0"></label>
+<label>Future policy years after this one [ASSUMPTION]<input id="H" type="number" value="10" min="0" max="60"></label>
+<label>Discount rate, % [ASSUMPTION]<input id="r" type="number" value="2" step="0.5"></label>
+<label>Claim frequency, claims/year [ESTIMATED]<input id="lam" type="number" value="0.07388" step="0.01" min="0"></label>
+<p id="err"></p></section>
+<div><div id="verdict" class="verdict"></div>
+<div class="panel"><div class="kpis" id="kpis"></div></div>
+<div class="panel"><b>Threshold by level</b> <span class="muted">(reimburse if the claim is below the curve)</span><svg id="chart" viewBox="0 0 640 280"></svg>
+<p class="muted"><span style="color:var(--mint)">━ optimal (DP)</span> · <span style="color:var(--amber)">━ insurer's rule of thumb</span> · ┅ your claim</p></div></div></div>
+<p class="muted">Educational tool, not advice. Always declare the accident; the decision is only whether to reimburse within 30 days.</p>
+</main><script>
+const SC={allianz:{p:[30,34,38,42,46,50,55,60,65,70,80,90,100,120,140,160,200,240],s:4,first:1,def:5},
+mobiliar:{p:[35,37,39,41,43,45,50,55,60,65,70,75,80,85,90,95,100,110,120,130,150,170,190,210,250],s:5,first:0,def:4}};
+const MU=6.78261208454142,SIG=1.1283953159593547;
+function Phi(x){const t=1/(1+.2316419*Math.abs(x)),d=.3989422804014327*Math.exp(-x*x/2);let p=d*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>0?1-p:p}
+// E[min(X+a,b)], X lognormal(MU,SIG)
+function emin(a,b){const c=b-a;if(c<=0)return b;const z=(Math.log(c)-MU)/SIG;return Math.exp(MU+SIG*SIG/2)*Phi(z-SIG)+a*Phi(z)+b*(1-Phi(z))}
+function solve(sc,B,lam,r,H){const L=sc.p.length,b=1/(1+r),q=1-Math.exp(-lam),pr=sc.p.map(x=>B*x/100);
+ const up=i=>Math.min(i+sc.s,L-1),dn=i=>Math.max(i-1,0);let V=new Array(L).fill(0);const Vs=[V];
+ for(let n=1;n<=H;n++){const W=V;V=pr.map((p,i)=>p+(1-q)*b*W[dn(i)]+q*emin(b*W[dn(i)],b*W[up(i)]));Vs.push(V)}
+ const W=Vs[H];return{thr:pr.map((_,i)=>b*(W[up(i)]-W[dn(i)])),W,b,pr,up,dn}}
+function rule(sc,B,i){const L=sc.p.length;let R=Math.min(i+sc.s,L-1),N=Math.max(i-1,0),t=0;while(true){t+=B*(sc.p[R]-sc.p[N])/100;if(R<=i)break;R=Math.max(R-1,0);N=Math.max(N-1,0)}return t}
+const $=id=>document.getElementById(id),chf=x=>"CHF "+Math.round(x).toLocaleString("de-CH");
+function fill(){const sc=SC[$("scale").value];$("level").innerHTML=sc.p.map((p,i)=>`<option value="${i}">${i+sc.first} (${p} %)</option>`).join("");$("level").value=sc.def-sc.first}
+function run(){const sc=SC[$("scale").value],i=+$("level").value,B=+$("B").value,X=+$("X").value,H=Math.round(+$("H").value),r=+$("r").value/100,lam=+$("lam").value;
+ const bad=[];if(!(B>0))bad.push("Base premium must be positive.");if(!(X>=0))bad.push("Claim must be ≥ 0.");if(!(H>=0&&H<=60))bad.push("Horizon must be 0–60 years.");if(!(r>-1))bad.push("Discount rate must exceed −100 %.");if(!(lam>=0&&lam<=3))bad.push("Frequency must be 0–3.");
+ $("err").textContent=bad.join(" ");if(bad.length)return;
+ const s=solve(sc,B,lam,r,H),x=s.thr[i],b1=rule(sc,B,i),pay=X<x;
+ const cRep=s.b*s.W[s.up(i)],cReim=X+s.b*s.W[s.dn(i)];
+ $("verdict").className="verdict"+(pay?"":" report");
+ $("verdict").innerHTML=`<div class="muted">OUR RECOMMENDATION</div><div class="a">${pay?"PAY IT YOURSELF":"LET THE INSURER PAY"}</div><div>Your claim of ${chf(X)} is ${pay?"below":"above"} your threshold of ${chf(x)}${H===0?" (no future premium can rise)":""}. Expected saving: <b>${chf(Math.abs(cRep-cReim))}</b>.</div>`;
+ $("kpis").innerHTML=[["Optimal threshold [ESTIMATED]",chf(x)],["Insurer's rule [DATA]",chf(b1)+(((X<b1)===pay)?" · agrees":" · opposite")],["Cost if you report",chf(cRep)],["Cost if you reimburse",chf(cReim)],["Premium now",chf(s.pr[i])+"/year"]].map(k=>`<div class="kpi"><span class="muted">${k[0]}</span><b>${k[1]}</b></div>`).join("");
+ const L=sc.p.length,b1s=sc.p.map((_,j)=>rule(sc,B,j)),mx=Math.max(...s.thr,...b1s,X)*1.1||1,px=j=>50+j*(570/(L-1)),py=v=>250-v/mx*220;
+ const line=(a,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${a.map((v,j)=>px(j)+","+py(v)).join(" ")}"/>`;
+ let g=`<line x1="50" y1="250" x2="620" y2="250" stroke="#22384a"/>`;for(let k=0;k<=4;k++){const v=mx*k/4;g+=`<text x="44" y="${py(v)+4}" fill="#8fa6b5" font-size="11" text-anchor="end">${Math.round(v)}</text>`}
+ sc.p.forEach((_,j)=>{if(j%2===0||L<20)g+=`<text x="${px(j)}" y="266" fill="#8fa6b5" font-size="11" text-anchor="middle">${j+sc.first}</text>`});
+ g+=`<line x1="50" x2="620" y1="${py(X)}" y2="${py(X)}" stroke="#8fa6b5" stroke-dasharray="4 4"/><line x1="${px(i)}" x2="${px(i)}" y1="25" y2="250" stroke="#8fa6b5" stroke-dasharray="2 3"/>`;
+ $("chart").innerHTML=g+line(b1s,"#f2b35b")+line(s.thr,"#6ae0bf")}
+$("scale").onchange=()=>{fill();run()};document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",run));fill();run();
+</script></body></html>
