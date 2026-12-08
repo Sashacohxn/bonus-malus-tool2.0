@@ -1,0 +1,20 @@
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "dark"
+primaryColor = "#7CC4E4"
+backgroundColor = "#0B1726"
+secondaryBackgroundColor = "#13263A"
+textColor = "#EEF2F5"
+borderColor = "#5C788C"
+linkColor = "#7CC4E4"
+font = "sans-serif"
+baseRadius = "0.75rem"
+buttonRadius = "0.6rem"
+showWidgetBorder = true
+headingFontWeights = [810, 760, 700]
+chartCategoricalColors = ["#7A9DB6", "#C7A6E0", "#A8B0B5", "#F5B65B", "#D9A8B4"]
