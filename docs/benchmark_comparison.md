@@ -15,18 +15,18 @@ x^B1(ℓ) = Σ_{j=1..J} [π(R_j) − π(N_j)],
 
 For Allianz, J = 5 when the cap does not bind. The CHF 5,750 example rules out the other readings of "until you are back at your former level". Comparing with *staying* at the former level gives CHF 3,250. Stopping after four years gives CHF 5,000. The brief's variant, which sums until the two paths rejoin (B1_full), gives CHF 9,500. We therefore use the formula above as the main benchmark B1 and report B1_full as a variant.
 
-## 2. Léa's case
+## 2. Hector's case
 
-Léa is at level 5 and pays CHF 920. Her claim is CHF 1,800 and her horizon is 10 years.
+Hector is at level 9 and pays CHF 1,300. His claim is CHF 3,800 and his horizon is 10 years.
 
-| Rule | Threshold | Decision for CHF 1,800 |
+| Rule | Threshold | Decision for CHF 3,800 |
 |---|---|---|
-| Optimal (DP) [ESTIMATED inputs] | CHF 2,518 | reimburse |
-| B1 insurer rule | CHF 2,040 | reimburse |
-| B1_full (until the paths rejoin) | CHF 2,520 | reimburse |
-| B2 myopic (next year only) | CHF 460 | report |
+| Optimal (DP) [ESTIMATED inputs] | CHF 4,575 | reimburse |
+| B1 insurer rule | CHF 3,040 | report |
+| B1_full (until the paths rejoin) | CHF 5,100 | reimburse |
+| B2 myopic (next year only) | CHF 800 | report |
 
-The insurer rule and the optimal rule agree for Léa: reimburse. Reimbursing costs CHF 8,050 in expected discounted future costs, against CHF 8,768 for reporting, a saving of CHF 718. They would disagree for claims between CHF 2,040 and CHF 2,518. A driver following B1 would report such claims although reimbursing is cheaper.
+The two rules give **opposite advice** for Hector: the optimal rule says reimburse, the insurer's rule says report. Reimbursing costs CHF 11,894 in expected discounted future costs, against CHF 12,669 for reporting, a saving of CHF 775. They would disagree for claims between CHF 3,040 and CHF 4,575. A driver following B1 would report such claims although reimbursing is cheaper.
 
 ## 3. Why the optimal threshold differs: one effect at a time
 
@@ -55,8 +55,8 @@ Table for Allianz, horizon 10 years (figure `figures/decomposition_allianz.png`)
 
 Reading the table:
 
-1. **The insurer rule stops too early.** When Léa is "back at her former level" after five years, the no-claim path would by then be four levels lower still. Those later extra premiums are ignored. This is the largest effect: up to CHF 5,400 (level 15).
-2. **Horizon.** Only years within the horizon count. Over 10 years this bites from the middle of the scale upwards, where the paths take longer than 10 years to rejoin. With a 3-year horizon the optimal threshold at level 5 falls to CHF 1,300 (B1 is still CHF 2,040).
+1. **The insurer rule stops too early.** When the driver is "back at the former level" after five years, the no-claim path would by then be four levels lower still. Those later extra premiums are ignored. This is the largest effect: up to CHF 5,400 (level 15).
+2. **Horizon.** Only years within the horizon count. Over 10 years this bites from the middle of the scale upwards, where the paths take longer than 10 years to rejoin. With a 3-year horizon the optimal threshold at level 5 falls to CHF 2,085 (B1 is still CHF 3,040).
 3. **Discounting** lowers every threshold by a few percent at r = 2 %.
 4. **Further claims** raise the threshold here, by up to CHF 168. A driver who reports moves to a higher level, where any further claim costs a bigger malus, so keeping the bonus is worth more than the deterministic surcharge. The ends of the scale reshape the whole profile: the floor at level 1 and the cap at level 18 compress the malus there.
 
@@ -88,19 +88,19 @@ We measure regret in two ways.
 | 17 | 228.6 | 13.3 | 764.1 | 94.3 | 0.45 % |
 | 18 | 713.4 | 187.2 | 187.0 | 142.7 | 0.58 % |
 
-**Honest statement for a typical driver.** At Léa's level and horizon the expected regret per claim is CHF 13.3. The ex-ante regret is CHF 22.7 over 10 years (0.34 % of expected costs). For a typical driver in the lower half of the scale with a long horizon, the insurer's rule of thumb is therefore **almost as good as the optimal rule**. Nearly all of the value comes from reimbursing small claims at all: compared with always reporting (B3) the ex-ante regret is CHF 375 (5.6 %), and compared with the myopic rule (B2) it is CHF 163.
+**Honest statement for a typical driver.** At Hector's level and horizon the expected regret per claim is CHF 56.3. The ex-ante regret is CHF 32.2 over 10 years (0.36 % of expected costs). In the lower half of the scale with a long horizon, where the two thresholds are close, the insurer's rule of thumb is almost as good as the optimal rule; the gap grows with the level (section 3). Nearly all of the value comes from reimbursing small claims at all: compared with always reporting (B3) the ex-ante regret is CHF 898 (10.0 %), and compared with the myopic rule (B2) it is CHF 315.
 
 **For whom the optimal rule matters** (figures `regret_map_level_horizon.png` and `regret_map_frequency_horizon.png`):
 
 - *Drivers at the top of the scale* (levels 16-18), typically after recent claims. B1 stops when the driver is back at the former level, which happens fast near the cap, and so it badly underestimates the malus. At level 18, with 10 years remaining, the per-claim regret is CHF 713.
 - *Drivers with a short horizon* (selling the car, moving abroad, stopping driving). B1 ignores the horizon. In the last policy year (h = 0) the optimal threshold is 0, yet B1 still says to pay claims of up to CHF 9,100 yourself. The worst per-claim regret on the map is CHF 1,378, at level 14 with h = 0. Excluding h = 0, the worst level is 18.
-- *High-frequency drivers.* At level 5 and h = 10, the per-claim regret rises from CHF 7.7 at λ = 0.02 to CHF 39.3 at λ = 0.30.
+- *High-frequency drivers.* At level 9 and h = 10, the per-claim regret rises from CHF 50.4 at λ = 0.02 to CHF 79.0 at λ = 0.30.
 - *Mid-scale drivers* (levels 6-10). With 10 years remaining, x* exceeds B1 by CHF 737 to CHF 1,694. A claim landing in that band is reported under B1 although reimbursing is cheaper; the expected loss per claim is CHF 26 to CHF 56.
 
-**Mobiliar.** The same comparison for Mobiliar (+5 levels per claim) is in `results.json` (`regret_mobiliar`). For a Léa-like driver at Mobiliar level 5 (900 CHF/year), the threshold is CHF 2,729 and the insurer-type rule gives CHF 2,300.
+**Mobiliar.** The same comparison for Mobiliar (+5 levels per claim) is in `results.json` (`regret_mobiliar`). For a Hector-like driver at Mobiliar level 9 (1,300 CHF/year), the threshold is CHF 4,416 and the insurer-type rule gives CHF 3,420.
 
 ## 5. Conclusion
 
 1. **Reimbursing small claims is clearly worth it.** That is the big decision. The insurer's own rule of thumb captures most of its value for a typical driver.
-2. **The optimal rule adds a level- and horizon-specific threshold.** It matters most for drivers near the top of the scale and drivers with a short horizon, where the insurer rule can cost hundreds of francs per claim (up to CHF 1,378). For high-frequency drivers the loss grows but stays moderate (about CHF 39 per claim at λ = 0.30 for level 5).
+2. **The optimal rule adds a level- and horizon-specific threshold.** It matters most for drivers near the top of the scale and drivers with a short horizon, where the insurer rule can cost hundreds of francs per claim (up to CHF 1,378). For high-frequency drivers the loss grows but stays moderate (about CHF 79 per claim at λ = 0.30 for level 9).
 3. **The tool also prices bonus protection consistently.** Its value is computed knowing that the driver can still reimburse small claims.

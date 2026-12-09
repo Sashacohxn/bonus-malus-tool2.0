@@ -26,7 +26,7 @@ def test_b1_reproduces_allianz_published_examples(allianz, ex):
     assert surcharge_threshold(allianz, ex["base_premium"], ex["level"]) == pytest.approx(ex["surcharge"])
 
 
-def test_b1_for_lea(allianz):
+def test_b1_at_level_5(allianz):
     # Level 5, B = 2000: report path 9,8,7,6,5 vs no-claim path 4,3,2,1,1
     # (65-42)+(60-38)+(55-34)+(50-30)+(46-30) = 102 % of 2000 = CHF 2040
     R, N = level_paths(allianz, 5, stop="former_level")

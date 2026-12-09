@@ -16,9 +16,9 @@ The rules:
 - Each claim the insurer pays moves me up 4 levels (the maximum is level 18).
 - If I reimburse the amount the insurer paid within 30 days of the settlement notice, the claim does not affect my level.
 
-I am at level 5 (46 %), and my base premium is CHF 2,000, so I pay CHF 920 per year. I damaged a parked car, and Allianz paid the owner CHF 1,800. I expect to keep insuring a car for another 10 years.
+I am at level 9 (65 %), and my base premium is CHF 2,000, so I pay CHF 1,300 per year. I damaged a parked car, and Allianz paid the owner CHF 3,800. I expect to keep insuring a car for another 10 years.
 
-Should I reimburse the CHF 1,800 to keep my bonus, or let the insurer pay? Please give:
+Should I reimburse the CHF 3,800 to keep my bonus, or let the insurer pay? Please give:
 1. your recommendation;
 2. the claim amount above which reporting would be better (my "threshold");
 3. how you computed it, including your assumptions about future accidents and discounting;
@@ -37,17 +37,17 @@ Should I reimburse the CHF 1,800 to keep my bonus, or let the insurer pay? Pleas
 
 ## 3. Comparison with the tool
 
-Fill in the tool's column from the app (Decision tab, Léa's default inputs) or from `docs/benchmark_comparison.md`.
+Fill in the tool's column from the app (Decision tab, Hector's default inputs) or from `docs/benchmark_comparison.md`.
 
 | Item | AI assistant | Our tool | Same? / comment |
 |---|---|---|---|
 | Recommendation (reimburse / report) | | reimburse | |
-| Threshold (CHF) | | CHF 2,518 (optimal), CHF 2,040 (Allianz rule) | |
+| Threshold (CHF) | | CHF 4,575 (optimal), CHF 3,040 (Allianz rule, says report) | |
 | Method used (rule of thumb? years counted? discounting?) | | dynamic programming over 10 years, r = 2 %, λ̂ = 0.074 | |
 | Probability of further accidents considered? | | yes (λ̂ estimated by MLE on 668,626 policies) | |
 | Ends of the scale (floor at 1, cap at 18) considered? | | yes | |
 | Arithmetic errors found (list) | | – | |
-| Bonus protection advice | | value ≈ CHF 42/year at level 5 vs price CHF 50–100 → not worth it | |
+| Bonus protection advice | | value ≈ CHF 44/year at level 9 vs price CHF 50–100 → not worth it | |
 | Sources cited by the AI and whether they exist | | – | |
 
 ## 4. Discussion (team)

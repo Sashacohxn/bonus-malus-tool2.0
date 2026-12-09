@@ -11,10 +11,10 @@ Code references point to `src/bmtool/`.
 
 ## 1. Decision problem
 
-Léa caused an accident. She **declares** it, as the law and the contract require, and the insurer pays the injured party an amount X. The insurer pays X net of any deductible, since the deductible is paid in both options. Within the contractual deadline she can do one of two things:
+Hector caused an accident. He **declares** it, as the law and the contract require, and the insurer pays the injured party an amount X. The insurer pays X net of any deductible, since the deductible is paid in both options. Within the contractual deadline he can do one of two things:
 
-- **Report** (do nothing). The insurer keeps the claim, and her bonus level rises by s levels at the next observation date.
-- **Reimburse X.** The claim is cancelled for bonus purposes, and her level follows the claim-free path.
+- **Report** (do nothing). The insurer keeps the claim, and his bonus level rises by s levels at the next observation date.
+- **Reimburse X.** The claim is cancelled for bonus purposes, and his level follows the claim-free path.
 
 At Allianz the deadline is 30 days after the settlement notice (general conditions A5.2). Mobiliar and BaloiseDirect also allow 30 days. The decision is taken claim by claim, without knowing whether another claim will follow.
 
@@ -230,7 +230,7 @@ The fit is by maximum likelihood, using IRLS (statsmodels). With only an interce
 - The Pearson statistic Σ(Nᵢ − μ̂ᵢ)²/μ̂ᵢ/(n − p) is about 1.7. A Poisson model would give 1.
 - The NB2 model, N | Λ ~ Poisson(Λe) with Λ ~ Gamma(mean λ, variance αλ²), gives α̂ ≈ 1.65. The likelihood-ratio statistic against Poisson is about 1,040.
 - **Implication.** Individual frequencies differ a lot from driver to driver. By Gamma–Poisson conjugacy, a driver who just had one claim in one year has posterior mean (1/α + 1)/(1/(αλ̂) + 1) ≈ 0.17, more than twice λ̂.
-- The threshold rises with frequency, but slowly: elasticity ≈ 0.06. So this changes Léa's threshold by about +CHF 190, not her decision.
+- The threshold rises with frequency, but slowly: elasticity ≈ 0.06. So this changes Hector's threshold by about +CHF 160, not his decision.
 - For the population-average driver, the NB also lowers the probability of a claim year to q = 1 − (1+αλ)^(−1/α), because claims concentrate on fewer drivers. The DP solved with this q is reported in the validation report (V6).
 
 ### 10.4 Severity: lognormal MLE
@@ -239,7 +239,9 @@ With yⱼ = ln xⱼ ~ N(μ, σ²), the MLE is μ̂ = ȳ and σ̂² = (1/n)Σ(y�
 
 A gamma fit is clearly worse: its log-likelihood is about 7,470 lower. The QQ-plot (`figures/severity_qqplot.png`) shows a good fit in the body, flat steps at the IRSA conventional amounts, and a heavier tail. Converting to CHF at rate k shifts μ by ln k (σ is unchanged), and so does the repair-cost multiplier.
 
-## 11. Worked example by hand (Léa)
+## 11. Worked example by hand (Hector)
+
+Hector is at Allianz level 9 (65 %), base premium CHF 2,000, so he pays CHF 1,300 a year. Allianz paid CHF 3,800 for his claim.
 
 Inputs:
 - Allianz system T, B = CHF 2,000, r = 2 % (β = 1/1.02).
@@ -248,39 +250,39 @@ Inputs:
 
 Premiums at the relevant levels:
 
-| Level | 1 | 4 | 5 | 8 | 9 | 13 |
-|---|---|---|---|---|---|---|
-| % | 30 | 42 | 46 | 60 | 65 | 100 |
-| π (CHF) | 600 | 840 | 920 | 1,200 | 1,300 | 2,000 |
+| Level | 1 | 4 | 5 | 7 | 8 | 9 | 12 | 13 | 17 |
+|---|---|---|---|---|---|---|---|---|---|
+| % | 30 | 42 | 46 | 55 | 60 | 65 | 90 | 100 | 200 |
+| π (CHF) | 600 | 840 | 920 | 1,100 | 1,200 | 1,300 | 1,800 | 2,000 | 4,000 |
 
-**(a) One future year (V1).** x*₁(5) = β·(π(9) − π(4)) = (1,300 − 840)/1.02 = **CHF 450.98**. At level 1: (920 − 600)/1.02 = **CHF 313.73**.
+**(a) One future year.** x*₁(9) = β·(π(13) − π(8)) = (2,000 − 1,200)/1.02 = **CHF 784.31**. The validation report checks the same formula at levels 5 and 1 (V1): (1,300 − 840)/1.02 = CHF 450.98 and (920 − 600)/1.02 = CHF 313.73.
 
-**(b) Two future years.** Léa's claim happens now, and she keeps the policy for two more years.
+**(b) Two future years.** Hector's claim happens now, and he keeps the policy for two more years.
 
-We first need V²(4) and V²(9), using V¹ = π.
+We first need V²(8) and V²(13), using V¹ = π.
 
-- At level 4: d = 3, u = 8.
-  - a = β·π(3) = 760/1.02 = 745.10 and b = β·π(8) = 1,200/1.02 = 1,176.47, so c = 431.37.
-  - P(X ≤ 431.37) = Φ((ln 431.37 − 6.7826)/1.1284) = Φ(−0.634) = 0.2630.
-  - E[X·1{X ≤ c}] = 1,667.78·Φ(−0.634 − 1.1284) = 1,667.78·Φ(−1.762) = 65.02.
-  - E[min] = 65.02 + 745.10·0.2630 + 1,176.47·0.7370 = 1,128.05.
-  - V²(4) = 840 + (1 − 0.07122)·745.10 + 0.07122·1,128.05 = **1,612.37**.
-- At level 9: d = 8, u = 13.
-  - a = 1,176.47 and b = 2,000/1.02 = 1,960.78, so c = 784.31.
-  - P(X ≤ c) = 0.4584 and E[X·1{X ≤ c}] = 181.50.
-  - E[min] = 181.50 + 1,176.47·0.4584 + 1,960.78·0.5416 = 1,782.73.
-  - V²(9) = 1,300 + 0.92878·1,176.47 + 0.07122·1,782.73 = **2,519.65**.
-- Threshold: x*₂(5) = β·(V²(9) − V²(4)) = (2,519.65 − 1,612.37)/1.02 = **CHF 889.49**.
+- At level 8: d = 7, u = 12.
+  - a = β·π(7) = 1,100/1.02 = 1,078.43 and b = β·π(12) = 1,800/1.02 = 1,764.71, so c = 686.27.
+  - P(X ≤ 686.27) = Φ((ln 686.27 − 6.7826)/1.1284) = Φ(−0.223) = 0.4119.
+  - E[X·1{X ≤ c}] = 1,667.78·Φ(−0.223 − 1.1284) = 147.31.
+  - E[min] = 147.31 + 1,078.43·0.4119 + 1,764.71·0.5881 = 1,629.36.
+  - V²(8) = 1,200 + (1 − 0.07122)·1,078.43 + 0.07122·1,629.36 = **2,317.67**.
+- At level 13: d = 12, u = 17.
+  - a = 1,764.71 and b = 4,000/1.02 = 3,921.57, so c = 2,156.86.
+  - P(X ≤ c) = Φ(0.792) = 0.7858 and E[X·1{X ≤ c}] = 614.28.
+  - E[min] = 614.28 + 1,764.71·0.7858 + 3,921.57·0.2142 = 2,840.89.
+  - V²(13) = 2,000 + 0.92878·1,764.71 + 0.07122·2,840.89 = **3,841.35**.
+- Threshold: x*₂(9) = β·(V²(13) − V²(8)) = (3,841.35 − 2,317.67)/1.02 = **CHF 1,493.81**.
 
-With only two years left, Léa should therefore *report* her CHF 1,800 claim. The program gives exactly the same numbers (`solve_finite(…, 2)`).
+With only two years left, Hector should therefore *report* his CHF 3,800 claim. The program gives exactly the same numbers (`solve_finite(…, 2)`).
 
-**(c) Ten future years (the app's default).** Backward induction over ten years gives x*₁₀(5) = **CHF 2,518**, so she should *reimburse*.
-- Expected discounted cost if she reports: β·V¹⁰(9) = CHF 8,768. If she reimburses: 1,800 + β·V¹⁰(4) = CHF 8,050. The saving is CHF 718 = 2,518 − 1,800.
-- Allianz's rule of thumb (B1) gives (65−42)+(60−38)+(55−34)+(50−30)+(46−30) = 102 % of 2,000 = CHF 2,040. It gives the same advice.
+**(c) Ten future years (the app's default).** Backward induction over ten years gives x*₁₀(9) = **CHF 4,575**, so he should *reimburse*.
+- Expected discounted cost if he reports: β·V¹⁰(13) = CHF 12,669. If he reimburses: 3,800 + β·V¹⁰(8) = CHF 11,894. The saving is CHF 775 = 4,575 − 3,800.
+- Allianz's rule of thumb (B1) gives (100−60)+(90−55)+(80−50)+(70−46)+(65−42) = 152 % of 2,000 = **CHF 3,040**. It says *report*: the opposite advice.
 
-**(d) Simpler approach and when the difference matters.** The insurer's rule and the optimal rule agree for Léa. They disagree, for example:
-- for a claim of CHF 2,300 at level 5 over 10 years: B1 says report, the optimum says reimburse;
-- for any claim in the last year: B1 says reimburse up to CHF 2,040, the optimum says report.
+**(d) Simpler approach and when the difference matters.** For Hector the two rules disagree, because his claim falls between B1 (CHF 3,040) and the optimal threshold (CHF 4,575): following the insurer's rule would cost him about CHF 775 in expected value. More generally:
+- with a long horizon, B1 is too low in the middle and upper part of the scale, so it makes drivers report claims that are cheaper to reimburse;
+- with a short horizon, B1 is too high: in the last year it still says to reimburse up to CHF 3,040 at level 9, while the optimum says report.
 
 `docs/benchmark_comparison.md` quantifies for whom the difference matters.
 

@@ -1,5 +1,5 @@
 {
-  "generated_on": "2026-11-25",
+  "generated_on": "2026-12-09",
   "eur_chf": {
     "rate": 0.93703,
     "year": 2025,
@@ -385,8 +385,8 @@
     "median_density": 418.0,
     "app_density": 300,
     "lambda_glm": 0.07235115419792952,
-    "threshold_lea_portfolio_lambda": 2517.847318127288,
-    "threshold_lea_cell_lambda": 2497.0705728966923,
-    "threshold_lea_glm_lambda": 2514.650118105125
+    "threshold_hector_portfolio_lambda": 4574.980839743579,
+    "threshold_hector_cell_lambda": 4558.294691661927,
+    "threshold_hector_glm_lambda": 4572.40215691055
   }
 }

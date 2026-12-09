@@ -532,7 +532,7 @@ settings = load_settings()
 EST = _estimates()
 RES = _results()
 D = settings["defaults"]
-LEA = settings["lea"]
+HECTOR = settings["hector"]
 
 LOGO_SVG = '<svg viewBox="0 0 48 48" width="100%" height="100%" aria-label="logo"><path d="M24 5 39 10.5v11.2c0 9.6-6.2 17.3-15 21.3C15.2 39 9 31.3 9 21.7V10.5Z" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/><rect x="15.5" y="26" width="4" height="7" rx="1" fill="#FFFFFF"/><rect x="22" y="21" width="4" height="12" rx="1" fill="#FFFFFF"/><rect x="28.5" y="15.5" width="4" height="17.5" rx="1" fill="#FFFFFF" opacity=".45"/><path d="M13 19.5h22" stroke="#7A9DB6" stroke-width="2" stroke-dasharray="2.5 2" stroke-linecap="round"/></svg>'
 st.markdown(
@@ -561,25 +561,25 @@ all_scales = _scales()
 usable = {k: v for k, v in all_scales.items() if v.usable}
 HZ_MODES = ["Number of future policy years", "Selling the car in N years", "Stopping at the end of this policy year"]
 FM_PORTFOLIO, FM_PROFILE, FM_OWN = "Portfolio estimate", "My driver profile", "Enter my own"
-FREQ_MODES = [FM_PROFILE, FM_PORTFOLIO, FM_OWN]  # display order
+FREQ_MODES = [FM_PORTFOLIO, FM_PROFILE, FM_OWN]  # display order (portfolio estimate is the default)
 FLV = EST["frequency"]["levels"]
-LEA_PCT = all_scales[LEA["scale"]].percentages[LEA["level"] - 1]
+HECTOR_PCT = all_scales[HECTOR["scale"]].percentages[HECTOR["level"] - 1]
 
 
 def default_level(scale_id: str) -> int:
-    """Léa's level, or the level with the closest premium % on another scale (insurer's numbering)."""
-    if scale_id == LEA["scale"]:
-        return int(LEA["level"])
+    """Hector's level, or the level with the closest premium % on another scale (insurer's numbering)."""
+    if scale_id == HECTOR["scale"]:
+        return int(HECTOR["level"])
     sc_ = usable.get(scale_id)
     if sc_ is None:
         return 1
-    return sc_.to_display(int(np.argmin(np.abs(sc_.pct_array() - LEA_PCT))) + 1)
+    return sc_.to_display(int(np.argmin(np.abs(sc_.pct_array() - HECTOR_PCT))) + 1)
 
 
 FIELDS = {
-    "scale": LEA["scale"], "level": int(LEA["level"]), "base": float(LEA["base_premium_chf"]), "claim": float(LEA["claim_chf"]),
-    "hz_mode": HZ_MODES[0], "hz_years": int(LEA["horizon_years"]), "hz_sell": 3,
-    "freq_mode": FM_PROFILE, "age": "41-50", "vage": "4-7", "power": "6", "fuel": "Regular", "density": 300,
+    "scale": HECTOR["scale"], "level": int(HECTOR["level"]), "base": float(HECTOR["base_premium_chf"]), "claim": float(HECTOR["claim_chf"]),
+    "hz_mode": HZ_MODES[0], "hz_years": int(HECTOR["horizon_years"]), "hz_sell": 3,
+    "freq_mode": FM_PORTFOLIO, "age": "41-50", "vage": "4-7", "power": "6", "fuel": "Regular", "density": 300,
     "own_freq": round(lam_hat, 4),
 }
 if "P" not in ss:
@@ -625,8 +625,8 @@ def go_intro() -> None:
     ss.scroll_top = True
     _save_from("sb_")
     if ss.P["scale"] not in usable:
-        ss.P["scale"] = LEA["scale"]
-        ss.P["level"] = int(LEA["level"])
+        ss.P["scale"] = HECTOR["scale"]
+        ss.P["level"] = int(HECTOR["level"])
     _copy_to("in_")
     ss.stage = "intro"
 
@@ -983,7 +983,7 @@ with tabs[0]:
             "1. In the sidebar, choose your insurer and enter your **level**, your **base premium** and the **amount** the insurer paid.\n"
             "2. Say how long your claims history will matter (your **horizon**).\n"
             "3. Optionally personalise the **claim frequency** from your driver profile, and adjust the **under-reporting multiplier**.\n"
-            "4. Read the recommendation. Below: whether bonus protection is worth buying. The other tabs show the thresholds for every level, scenarios, the validation and the method.\n\n"
+            "4. Read the recommendation. Below: whether bonus protection is worth buying. The other tabs show the thresholds for every level, the validation and the method.\n\n"
             "Labels: " + tag("DATA") + " documented source · " + tag("ESTIMATED") + " our maximum-likelihood estimates and model · " + tag("ASSUMPTION") + " a choice you can change.",
             unsafe_allow_html=True,
         )
@@ -1080,59 +1080,17 @@ with tabs[0]:
         exp_p.__exit__(None, None, None)
 
 # ---------------------------------------------------------------------------
-# Tab 4: Scenarios
+# Details tab: material for questions
 # ---------------------------------------------------------------------------
 with tabs[2]:
-    st.caption("Material for questions: scenarios, validation, method and data, limitations. Open a section when you need it.")
-with tabs[2], st.expander("🔀 Scenarios: baseline vs an alternative"):
-    section("04 / Scenarios", "Baseline vs alternative", "Same claim and base premium, one assumption changed")
-    st.markdown("Compare your **baseline** with an **alternative scenario**: same claim, same base premium.")
-    presets = ["Short horizon (2 years)", "Other insurer", "Frequency ×1.3", "System Z (no bonus-malus)", "Discount rate 5 %", "Custom"]
-    choice = st.radio("Alternative scenario", presets, horizontal=True, label_visibility="collapsed", help="Pick what changes in the alternative scenario.")
-    alt = dict(key=scale_key, text=custom_text, scale=scale, level=level, lam=lam, r=r, H=H)
-    if choice == "Short horizon (2 years)":
-        alt["H"] = 2
-    elif choice == "Other insurer":
-        others = [k for k in usable if k != scale_key and usable[k].n_levels > 1]
-        k2 = st.selectbox("Insurer", others, format_func=lambda k: usable[k].name, help="Other configured scale [DATA].") if others else scale_key
-        alt["key"], alt["text"], alt["scale"] = k2, None, usable[k2]
-        alt["level"] = int(np.argmin(np.abs(usable[k2].pct_array() - scale.percentages[level - 1]))) + 1
-        st.caption("The alternative insurer's level is the one whose premium percentage is closest to yours.")
-    elif choice == "Frequency ×1.3":
-        alt["lam"] = lam * 1.3
-    elif choice == "System Z (no bonus-malus)" and "system_z" in usable:
-        alt["key"], alt["text"], alt["scale"], alt["level"] = "system_z", None, usable["system_z"], 1
-    elif choice == "Discount rate 5 %":
-        alt["r"] = 0.05
-    elif choice == "Custom":
-        cc1, cc2, cc3 = st.columns(3)
-        alt["H"] = int(cc1.number_input("Horizon (years)", 0, MAX_HORIZON_YEARS, int(min(H, MAX_HORIZON_YEARS)), help="Future policy years after the current one [ASSUMPTION]."))
-        alt["lam"] = float(cc2.number_input("Frequency (claims/year)", 0.0, float(MAX_FREQUENCY), float(min(round(lam, 4), MAX_FREQUENCY)), 0.01, format="%.4f", help="At-fault claims per year [ASSUMPTION]."))
-        alt["r"] = float(cc3.number_input("Discount rate (%)", -99.0, float(MAX_DISCOUNT_RATE_PCT), float(min(max(r * 100, -99.0), MAX_DISCOUNT_RATE_PCT)), 0.5, help="Annual discount rate [ASSUMPTION].")) / 100
-    base_d = decision_for(scale_key, custom_text, scale, level, B, lam, mu, sigma, r, H, claim)
-    alt_d = decision_for(alt["key"], alt["text"], alt["scale"], alt["level"], B, alt["lam"], mu, sigma, alt["r"], alt["H"], claim)
-
-    def scen_card(title: str, d_: dict, sc_: Scale, lvl_: int, lam_: float, r_: float, H_: int) -> str:
-        verdict = "💳 Reimburse" if d_["recommendation"] == "reimburse" else "📨 Report"
-        return (
-            f"<div class='kpi'><div class='k-label'>{title}</div><div class='k-value'>{verdict}</div>"
-            f"<div class='k-sub'>Threshold <b>{chf(d_['threshold'])}</b>{tag('ESTIMATED')}<br>"
-            f"{sc_.name}, level {sc_.to_display(lvl_)} ({chf(sc_.premium(lvl_, B))}/year){tag('DATA')}<br>"
-            f"Horizon {H_} y · frequency {lam_:.4f} · discount {r_:.1%}{tag('ASSUMPTION')}<br>"
-            f"Cost if report {chf(d_['cost_report'])} · if reimburse {chf(d_['cost_reimburse'])}{tag('ESTIMATED')}</div></div>"
-        )
-
-    kpis([scen_card("Baseline", base_d, scale, level, lam, r, H), scen_card(f"Alternative: {choice}", alt_d, alt["scale"], alt["level"], alt["lam"], alt["r"], alt["H"])])
-    fig = go.Figure(go.Bar(x=["Baseline", "Alternative"], y=[base_d["threshold"], alt_d["threshold"]], marker_color=[COLORS["optimal"], COLORS["alt"]], text=[chf(base_d["threshold"]), chf(alt_d["threshold"])], textposition="outside", cliponaxis=False, width=0.5))
-    fig.add_hline(y=claim, line=dict(color=COLORS["muted"], dash="dash", width=1), annotation_text=f"your claim {chf(claim)}")
-    fig.update_yaxes(range=[0, max(base_d["threshold"], alt_d["threshold"], claim) * 1.2])
-    show(style_fig(fig, "Optimal threshold in each scenario", "", "Threshold (CHF)", 340))
+    st.caption("Material for questions: validation, method and data, limitations. Open a section when you need it. "
+               "To compare scenarios, change any assumption in the sidebar: the results update instantly.")
 
 # ---------------------------------------------------------------------------
 # Tab 5: Validation
 # ---------------------------------------------------------------------------
 with tabs[2], st.expander("✅ Validation: how we know the numbers are right"):
-    section("05 / Numerical validation", "How do we know the numbers are right?", "Hand calculation, brute force, Monte Carlo, structure, invalid inputs")
+    section("04 / Numerical validation", "How do we know the numbers are right?", "Hand calculation, brute force, Monte Carlo, structure, invalid inputs")
     def check(ok: bool | None, title: str, detail: str) -> str:
         icon = "ℹ️" if ok is None else ("✅" if ok else "❌")
         return f"<div class='check'><div class='ic'>{icon}</div><div><div class='t'>{title}</div><div class='d'>{detail}</div></div></div>"
@@ -1153,7 +1111,7 @@ with tabs[2], st.expander("✅ Validation: how we know the numbers are right"):
         st.info("Run `make analysis` to see the pipeline's validation results here.")
     else:
         V = RES["validation"]
-        st.markdown("#### Pipeline validation (Léa's baseline inputs)")
+        st.markdown("#### Pipeline validation (Hector's baseline inputs)")
         v4 = V["V4"]
         st.markdown(
             check(V["V1"]["pass"], "V1 · Hand calculation to the cent", f"Level 5 → {V['V1']['level_5']:.2f} (expected 450.98); level 1 → {V['V1']['level_1']:.2f} (expected 313.73).")
@@ -1186,22 +1144,34 @@ with tabs[2], st.expander("✅ Validation: how we know the numbers are right"):
 # ---------------------------------------------------------------------------
 # Tab 6: Method and data
 # ---------------------------------------------------------------------------
-with tabs[2], st.expander("📐 Method and data: Bellman equation, estimates, sources"):
-    section("06 / Method and data", "The mathematics and the data behind the tool", "Bellman equation, threshold proposition, maximum-likelihood estimates")
-    c1, c2 = st.columns([3, 2])
-    with c1:
-        st.markdown("#### The model")
-        st.markdown("Levels ℓ = 1..L with premium π(ℓ) = B·p(ℓ). After a reported claim the level becomes u(ℓ) = min(ℓ+s, L); after a claim-free year d(ℓ) = max(ℓ−1, 1). "
-                    "At most one claim per year, with probability q = 1 − e^(−λ). The claim amount is X ~ lognormal(μ, σ²) and the discount factor is β = 1/(1+r).")
+with tabs[2], st.expander("📐 Method and data: Bellman equation, threshold rule, estimators"):
+    section("05 / Method and data", "The mathematics behind the tool", "Bellman equation, threshold rule, closed form, maximum-likelihood estimators")
+    if True:
+        st.markdown("#### Bellman equation")
         st.latex(r"V^{n}(\ell) = \pi(\ell) + (1-q)\,\beta V^{n-1}(d(\ell)) + q\,\mathbb{E}\big[\min\big(X + \beta V^{n-1}(d(\ell)),\ \beta V^{n-1}(u(\ell))\big)\big],\quad V^0 = 0")
-        st.markdown("**Proposition (threshold rule).** With h policy years after the year of the claim, reimburse if and only if")
+        st.markdown(
+            "| Symbol | Meaning | Unit |\n|---|---|---|\n"
+            "| $V^{n}(\\ell)$ | expected discounted cost of premiums and self-paid claims with $n$ policy years left, starting at level $\\ell$ | CHF |\n"
+            "| $\\ell = 1..L$ | bonus-malus level | – |\n"
+            "| $\\pi(\\ell) = B\\,p(\\ell)$ | premium at level $\\ell$: base premium $B$ times the scale percentage $p(\\ell)$ | CHF/year |\n"
+            "| $u(\\ell) = \\min(\\ell+s, L)$ | level after a reported claim ($s$ = levels per claim, 4 at Allianz) | – |\n"
+            "| $d(\\ell) = \\max(\\ell-1, 1)$ | level after a claim-free (or reimbursed) year | – |\n"
+            "| $q = 1 - e^{-\\lambda}$ | probability of at least one claim in a year (Poisson, frequency $\\lambda$) | – |\n"
+            "| $X \\sim \\text{lognormal}(\\mu, \\sigma^2)$ | amount of a claim | CHF |\n"
+            "| $\\beta = 1/(1+r)$ | discount factor, $r$ = annual discount rate | – |\n"
+        )
+        st.markdown("#### Threshold rule")
+        st.markdown("With $h$ policy years after the year of the claim, reimburse if and only if")
         st.latex(r"X < x^*_h(\ell) = \beta\,\big[V^{h}(u(\ell)) - V^{h}(d(\ell))\big]")
-        st.markdown("*Proof.* Reporting costs β·V^h(u(ℓ)), which does not depend on X. Reimbursing costs X + β·V^h(d(ℓ)), which rises one-for-one with X. "
-                    "The two costs cross exactly once, at x*: the discounted price of the malus, including all future claims and decisions.")
-        st.latex(r"\mathbb{E}[\min(X+a,b)] = e^{\mu+\sigma^2/2}\,\Phi\!\Big(\tfrac{\ln c-\mu-\sigma^2}{\sigma}\Big) + a\,\Phi\!\Big(\tfrac{\ln c-\mu}{\sigma}\Big) + b\,\Big[1-\Phi\!\Big(\tfrac{\ln c-\mu}{\sigma}\Big)\Big],\ c=b-a")
-        st.markdown("Frequency MLE with exposure: λ̂ = ΣNᵢ / Σeᵢ, with s.e. √(λ̂/Σeᵢ). Severity MLE: μ̂ = mean(ln x), σ̂² = mean((ln x − μ̂)²). "
-                    "Full derivations: `docs/methodology.md`.")
-    with c2:
+        st.markdown("*Proof.* Reporting costs $\\beta V^h(u(\\ell))$, which does not depend on $X$. Reimbursing costs $X + \\beta V^h(d(\\ell))$, which rises one-for-one with $X$. "
+                    "The two costs cross exactly once, at $x^*$: the discounted price of the malus, including all future claims and decisions.")
+        st.markdown("#### Closed form of the expectation")
+        st.latex(r"\mathbb{E}[\min(X+a,b)] = e^{\mu+\sigma^2/2}\,\Phi\!\Big(\tfrac{\ln c-\mu-\sigma^2}{\sigma}\Big) + a\,\Phi\!\Big(\tfrac{\ln c-\mu}{\sigma}\Big) + b\,\Big[1-\Phi\!\Big(\tfrac{\ln c-\mu}{\sigma}\Big)\Big],\quad c=b-a")
+        st.markdown("#### Maximum-likelihood estimators")
+        st.latex(r"\hat\lambda = \frac{\sum_i N_i}{\sum_i e_i},\qquad \mathrm{s.e.}(\hat\lambda) = \sqrt{\hat\lambda / \textstyle\sum_i e_i}")
+        st.latex(r"\hat\mu = \frac{1}{n}\sum_k \ln x_k,\qquad \hat\sigma^2 = \frac{1}{n}\sum_k (\ln x_k - \hat\mu)^2")
+        st.markdown("$N_i$: claims of policy $i$, $e_i$: its exposure in years, $x_k$: claim amounts. Full derivations: `docs/methodology.md`.")
+    if True:
         st.markdown("#### Estimates in use")
         fr = EST["frequency"]
         kpis([
@@ -1209,23 +1179,14 @@ with tabs[2], st.expander("📐 Method and data: Bellman equation, estimates, so
             kpi("Data", f"{fr['baseline']['n_policies']:,}".replace(",", "'"), "DATA", f"policies · {fr['baseline']['total_exposure']:,.0f} policy-years".replace(",", "'")),
             kpi("Claim size (median)", chf(sev_chf["median"]), "ESTIMATED", f"lognormal μ = {sev_chf['mu']:.3f}, σ = {sev_chf['sigma']:.3f}; mean {chf(sev_chf['mean'])}"),
             kpi("EUR → CHF", f"{EST['eur_chf']['rate']:.4f}", "ASSUMPTION", f"SNB annual average {EST['eur_chf']['year']} (data year undocumented)"),
-            kpi("Heterogeneity (NB α)", f"{fr['negative_binomial_intercept']['alpha']:.2f}", "ESTIMATED", "drivers differ a lot in risk"),
         ])
-    st.markdown("#### Data provenance")
-    st.dataframe(pd.DataFrame([
-        {"Source": "Bonus-malus scale and rules", "Provider": scale.insurer, "Edition": scale.source.get("edition", "-"), "Link": scale.source.get("url", "-"), "Retrieved": scale.source.get("retrieved_on", "-"), "Label": "DATA"},
-        {"Source": "Insurer rule of thumb", "Provider": "Allianz Suisse advice page", "Edition": "2026", "Link": settings["insurer_rule"]["source_url"], "Retrieved": settings["insurer_rule"]["retrieved_on"], "Label": "DATA"},
-        {"Source": "Claims (freMTPL2freq/sev)", "Provider": "OpenML 41214/41215 (CASdatasets)", "Edition": "one year, not dated", "Link": "https://www.openml.org/d/41214", "Retrieved": "2026-11-25", "Label": "DATA → ESTIMATED"},
-        {"Source": "EUR/CHF rate", "Provider": "Swiss National Bank (devkua)", "Edition": "annual averages", "Link": "https://data.snb.ch/en/topics/ziredev/cube/devkua", "Retrieved": "2026-11-25", "Label": "DATA"},
-    ]), hide_index=True, width="stretch", column_config={"Link": st.column_config.LinkColumn("Link")})
-    st.markdown("Labels: " + tag("DATA") + " documented source · " + tag("ESTIMATED") + " produced by our maximum-likelihood estimation · " + tag("ASSUMPTION") + " modelling choice you can change. "
-                "Details: `docs/data_sources.md` (cleaning log with row counts, end-to-end trace).", unsafe_allow_html=True)
+        st.caption("Sources, cleaning log and end-to-end trace: `docs/data_sources.md`.")
 
 # ---------------------------------------------------------------------------
 # Tab 7: Limitations
 # ---------------------------------------------------------------------------
 with tabs[2], st.expander("⚠️ Limitations: when not to rely on the tool"):
-    section("07 / Model limitations", "When not to rely on the tool", "Scope, assumptions and known biases")
+    section("06 / Model limitations", "When not to rely on the tool", "Scope, assumptions and known biases")
     c1, c2 = st.columns(2)
     with c1:
         st.markdown(

@@ -4,7 +4,7 @@
 
 > For a Swiss car owner who has just caused a minor accident, our tool helps decide whether to let the insurer pay the claim or reimburse it to keep their bonus level, and whether bonus protection is worth buying, using the insurer's published bonus-malus scale, claim frequency and severity estimated by maximum likelihood on real motor insurance data, and dynamic programming. Compared with the insurer's own rule of thumb, it contributes a level-specific threshold that accounts for the probability of further claims, discounting, the ends of the scale and the driver's horizon.
 
-**Running example.** Léa is at Allianz level 5 (46 %). Her base premium is CHF 2,000, so she pays CHF 920 a year. Allianz paid CHF 1,800 for her claim, and she expects to keep the policy for 10 years.
+**Running example.** Hector is at Allianz level 9 (65 %). His base premium is CHF 2,000, so he pays CHF 1,300 a year. Allianz paid CHF 3,800 for his claim, and he expects to keep the policy for 10 years. With the portfolio frequency the optimal threshold is CHF 4,575, so he should reimburse (expected saving CHF 775), while the insurer's rule of thumb (CHF 3,040) says report.
 
 | | Value | Label |
 |---|---|---|
@@ -39,7 +39,7 @@ The app runs with one command, `streamlit run app/streamlit_app.py`, from the re
 
 ```
 config/scales/        allianz.yaml, mobiliar.yaml, baloise.yaml, system_z.yaml (+ README: schema)
-config/settings.yaml  defaults, Léa, validation settings, insurer-rule source and examples
+config/settings.yaml  defaults, Hector, validation settings, insurer-rule source and examples
 data/raw/             SNB rates, checksums, download metadata (freMTPL2 itself via `make data`)
 data/processed/       estimates.json, results.json, tables (cleaned row-level data not committed)
 src/bmtool/           scales, model (DP), benchmarks, estimation, simulate, validation,

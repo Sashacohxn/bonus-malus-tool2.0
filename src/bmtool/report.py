@@ -182,21 +182,21 @@ def validation_report(res: dict[str, Any], est: dict[str, Any], s: dict[str, Any
         f"- **Poisson vs negative binomial.** The NB fit implies that individual frequencies are spread out: under Gamma heterogeneity the 10th and 90th percentiles are "
         f"λ = {het['lambda_q10']:.4f} and λ = {het['lambda_q90']:.4f}. "
         f"A driver who has just had a claim has a posterior expected frequency of {het['posterior_after_one_claim']:.3f}, more than twice λ̂ (credibility updating). "
-        f"At that frequency Léa's threshold becomes {c(het['threshold_posterior'])} instead of {c(res['sensitivity']['base'])}.\n"
+        f"At that frequency Hector's threshold becomes {c(het['threshold_posterior'])} instead of {c(res['sensitivity']['base'])}.\n"
         "- **Frequency multiplier (under-reporting).** See V7 and `figures/threshold_vs_frequency_multiplier.png`.\n"
     )
     nbq = V["V6_negative_binomial"]
     out.append(
         f"- **DP solved with negative-binomial claim counts.** The baseline DP uses only q = P(N ≥ 1). Under the fitted NB (α = {nbq['alpha']:.2f}, same mean), "
         f"q = 1 − (1+αλ)^(−1/α) = {nbq['q_negative_binomial']:.4f} instead of {nbq['q_poisson']:.4f} (claims concentrate on fewer drivers). "
-        f"Solving the DP with this q moves Léa's threshold from {c(nbq['threshold_level_poisson'])} to {c(nbq['threshold_level_nb'])}; "
+        f"Solving the DP with this q moves Hector's threshold from {c(nbq['threshold_level_poisson'])} to {c(nbq['threshold_level_nb'])}; "
         f"the largest change across levels is {c(nbq['max_abs_diff_all_levels'])}. "
         "This is the population-average driver; for an *individual* driver the relevant quantity is their own λ (previous bullet).\n"
     )
 
     sens = res["sensitivity"]
-    out.append("\n## V7 - Sensitivity of Léa's threshold\n")
-    out.append(f"Baseline threshold: **{c(sens['base'])}** (Allianz, level 5, 10 future years). Figure: `figures/sensitivity_tornado.png`.\n\n| Parameter changed | Low setting | High setting |\n|---|---|---|\n")
+    out.append("\n## V7 - Sensitivity of Hector's threshold\n")
+    out.append(f"Baseline threshold: **{c(sens['base'])}** (Allianz, level {res['inputs']['level']}, {res['inputs']['horizon']} future years). Figure: `figures/sensitivity_tornado.png`.\n\n| Parameter changed | Low setting | High setting |\n|---|---|---|\n")
     for b in sens["bars"]:
         out.append(f"| {b['label']} | {c(b['low'])} | {c(b['high'])} |\n")
     out.append(
@@ -204,7 +204,7 @@ def validation_report(res: dict[str, Any], est: dict[str, Any], s: dict[str, Any
         f"- claim frequency: {sens['elasticity_frequency']:.3f};\n"
         f"- mean claim size: {sens['elasticity_mean_severity']:.3f};\n"
         f"- σ: {sens['elasticity_sigma']:.3f}.\n\n"
-        "**Honest finding.** The TA expected the threshold to depend far more on frequency than on severity. At Léa's level and horizon the two elasticities are of the *same order*, and both are small. "
+        "**Honest finding.** The TA expected the threshold to depend far more on frequency than on severity. At Hector's level and horizon the two elasticities are of the *same order*, and both are small. "
         "The threshold is mostly the deterministic malus. Future claims enter only through second-order effects: the chance of paying a further malus from a higher level, and the option to reimburse future claims. "
         "Severity enters only through those same future claims. "
         "The horizon and the discount rate move the threshold much more than either. "
@@ -246,7 +246,7 @@ def validation_report(res: dict[str, Any], est: dict[str, Any], s: dict[str, Any
 def benchmark_report(res: dict[str, Any], est: dict[str, Any], s: dict[str, Any]) -> str:
     """Build docs/benchmark_comparison.md (TA point P2)."""
     inp = res["inputs"]
-    lea = res["lea"]
+    lea = res["hector"]
     th = res["thresholds"]["allianz_t"]
     dec = res["decomposition"]["allianz_t"]
     dec3 = res["decomposition_short"]
@@ -274,15 +274,20 @@ def benchmark_report(res: dict[str, Any], est: dict[str, Any], s: dict[str, Any]
         "The brief's variant, which sums until the two paths rejoin (B1_full), gives CHF 9,500. "
         "We therefore use the formula above as the main benchmark B1 and report B1_full as a variant.\n"
     )
+    agree_txt = (
+        f"The insurer rule and the optimal rule agree for Hector: {lea['recommendation']}. "
+        if lea["recommendation"] == lea["b1_recommendation"]
+        else f"The two rules give **opposite advice** for Hector: the optimal rule says {lea['recommendation']}, the insurer's rule says {lea['b1_recommendation']}. "
+    )
     out.append(
-        f"\n## 2. Léa's case\n\n"
-        f"Léa is at level {lea['level']} and pays {c(lea['premium_now'])}. Her claim is {c(lea['claim'])} and her horizon is {H} years.\n\n"
+        f"\n## 2. Hector's case\n\n"
+        f"Hector is at level {lea['level']} and pays {c(lea['premium_now'])}. His claim is {c(lea['claim'])} and his horizon is {H} years.\n\n"
         f"| Rule | Threshold | Decision for {c(lea['claim'])} |\n|---|---|---|\n"
         f"| Optimal (DP) [ESTIMATED inputs] | {c(lea['threshold'])} | {lea['recommendation']} |\n"
         f"| B1 insurer rule | {c(lea['b1_threshold'])} | {lea['b1_recommendation']} |\n"
         f"| B1_full (until the paths rejoin) | {c(lea['b1_full_threshold'])} | {'reimburse' if lea['claim'] < lea['b1_full_threshold'] else 'report'} |\n"
         f"| B2 myopic (next year only) | {c(lea['b2_threshold'])} | {'reimburse' if lea['claim'] < lea['b2_threshold'] else 'report'} |\n\n"
-        f"The insurer rule and the optimal rule agree for Léa: reimburse. "
+        f"{agree_txt}"
         f"Reimbursing costs {c(lea['cost_reimburse'])} in expected discounted future costs, against {c(lea['cost_report'])} for reporting, a saving of {c(lea['saving'])}. "
         f"They would disagree for claims between {c(lea['b1_threshold'])} and {c(lea['threshold'])}. "
         f"A driver following B1 would report such claims although reimbursing is cheaper.\n"
@@ -298,7 +303,7 @@ def benchmark_report(res: dict[str, Any], est: dict[str, Any], s: dict[str, Any]
     gap_claims = np.array(dec["optimal"]) - np.array(dec["B1_full_H_r"])
     out.append(
         "\nReading the table:\n\n"
-        f"1. **The insurer rule stops too early.** When Léa is \"back at her former level\" after five years, the no-claim path would by then be four levels lower still. Those later extra premiums are ignored. This is the largest effect: up to {c(gap_full.max())} (level {dec['levels'][int(gap_full.argmax())]}).\n"
+        f"1. **The insurer rule stops too early.** When the driver is \"back at the former level\" after five years, the no-claim path would by then be four levels lower still. Those later extra premiums are ignored. This is the largest effect: up to {c(gap_full.max())} (level {dec['levels'][int(gap_full.argmax())]}).\n"
         f"2. **Horizon.** Only years within the horizon count. Over {H} years this bites from the middle of the scale upwards, where the paths take longer than {H} years to rejoin. With a 3-year horizon the optimal threshold at level 5 falls to {c(dec3['optimal'][lvl - 1])} (B1 is still {c(dec3['B1'][lvl - 1])}).\n"
         "3. **Discounting** lowers every threshold by a few percent at r = 2 %.\n"
         f"4. **Further claims** raise the threshold here, by up to {c(gap_claims.max())}. A driver who reports moves to a higher level, where any further claim costs a bigger malus, so keeping the bonus is worth more than the deterministic surcharge. "
@@ -319,9 +324,9 @@ def benchmark_report(res: dict[str, Any], est: dict[str, Any], s: dict[str, Any]
     lam_grid = np.array(rg["lambda_grid"])
     pcf = np.array(rg["per_claim_B1_by_frequency"])
     out.append(
-        f"\n**Honest statement for a typical driver.** At Léa's level and horizon the expected regret per claim is {c(pc[H, lvl - 1], 1)}. "
+        f"\n**Honest statement for a typical driver.** At Hector's level and horizon the expected regret per claim is {c(pc[H, lvl - 1], 1)}. "
         f"The ex-ante regret is {c(ex[H, lvl - 1], 1)} over {H} years ({exp_[H, lvl - 1]:.2f} % of expected costs). "
-        "For a typical driver in the lower half of the scale with a long horizon, the insurer's rule of thumb is therefore **almost as good as the optimal rule**. "
+        "In the lower half of the scale with a long horizon, where the two thresholds are close, the insurer's rule of thumb is almost as good as the optimal rule; the gap grows with the level (section 3). "
         "Nearly all of the value comes from reimbursing small claims at all: compared with always reporting (B3) the ex-ante regret is "
         f"{c(rg['ex_ante']['B3']['chf'][H][lvl - 1])} ({rg['ex_ante']['B3']['pct'][H][lvl - 1]:.1f} %), and compared with the myopic rule (B2) it is {c(rg['ex_ante']['B2']['chf'][H][lvl - 1])}.\n\n"
         "**For whom the optimal rule matters** (figures `regret_map_level_horizon.png` and `regret_map_frequency_horizon.png`):\n\n"
@@ -334,7 +339,7 @@ def benchmark_report(res: dict[str, Any], est: dict[str, Any], s: dict[str, Any]
         f"- *Mid-scale drivers* (levels {rg['levels'][5]}-{rg['levels'][9]}). With {H} years remaining, x* exceeds B1 by {c(min(gap_mid))} to {c(max(gap_mid))}. "
         f"A claim landing in that band is reported under B1 although reimbursing is cheaper; the expected loss per claim is {c(min(pc[H, 5:10]))} to {c(max(pc[H, 5:10]))}.\n\n"
         "**Mobiliar.** The same comparison for Mobiliar (+5 levels per claim) is in `results.json` (`regret_mobiliar`). "
-        f"For a Léa-like driver at Mobiliar level {res['lea_mobiliar']['level']} ({res['lea_mobiliar']['premium_now']:,.0f} CHF/year), the threshold is {c(res['lea_mobiliar']['threshold'])} and the insurer-type rule gives {c(res['lea_mobiliar']['b1_threshold'])}.\n"
+        f"For a Hector-like driver at Mobiliar level {res['hector_mobiliar']['level']} ({res['hector_mobiliar']['premium_now']:,.0f} CHF/year), the threshold is {c(res['hector_mobiliar']['threshold'])} and the insurer-type rule gives {c(res['hector_mobiliar']['b1_threshold'])}.\n"
     )
     out.append(
         "\n## 5. Conclusion\n\n"
@@ -349,7 +354,7 @@ def benchmark_report(res: dict[str, Any], est: dict[str, Any], s: dict[str, Any]
 # ---------------------------------------------------------------------------
 # Data-sources AUTO sections
 # ---------------------------------------------------------------------------
-def data_sources_auto(est: dict[str, Any]) -> dict[str, str]:
+def data_sources_auto(est: dict[str, Any], s: dict[str, Any]) -> dict[str, str]:
     """Contents of the generated blocks of docs/data_sources.md."""
     log = (PROCESSED_DIR / "cleaning_log.md").read_text(encoding="utf-8")
     var = pd.DataFrame(est["frequency"]["variants"])
@@ -386,7 +391,7 @@ def data_sources_auto(est: dict[str, Any]) -> dict[str, str]:
         f"| 4. Cell MLE λ̂ = ΣN/Σe | {tr['lambda_cell_mle']:.4f} (s.e. {tr['lambda_cell_se']:.4f}) | [ESTIMATED] |\n"
         f"| 5. GLM prediction for the profile at density {tr['app_density']} (cell median {tr['median_density']:.0f}); reproducible in the app with 'My driver profile' | {tr['lambda_glm']:.4f} | [ESTIMATED] |\n"
         f"| 6. Portfolio λ̂ used by default | {est['frequency']['baseline']['lambda_hat']:.4f} | [ESTIMATED] |\n"
-        f"| 7. Léa's threshold (Allianz level 5, B = 2,000, 10 years, r = 2 %) with the cell / GLM / portfolio λ | {c(tr['threshold_lea_cell_lambda'])} / {c(tr['threshold_lea_glm_lambda'])} / {c(tr['threshold_lea_portfolio_lambda'])} | [ESTIMATED] |\n"
+        f"| 7. Hector's threshold (Allianz level {s['hector']['level']}, B = {s['hector']['base_premium_chf']:,}, {s['hector']['horizon_years']} years, r = 2 %) with the cell / GLM / portfolio λ | {c(tr['threshold_hector_cell_lambda'])} / {c(tr['threshold_hector_glm_lambda'])} / {c(tr['threshold_hector_portfolio_lambda'])} | [ESTIMATED] |\n"
     )
     sev_t = (
         f"- **Severity sample.** {sev['n_claims']:,} claims. Empirical mean EUR {sev['empirical_mean_eur']:,.0f}, median EUR {sev['empirical_median_eur']:,.0f}, 99th percentile EUR {sev['p99_eur']:,.0f}.\n"
@@ -414,5 +419,5 @@ def write_reports(res: dict[str, Any], est: dict[str, Any], s: dict[str, Any]) -
     (DOCS_DIR / "benchmark_comparison.md").write_text(benchmark_report(res, est, s), encoding="utf-8")
     ds = DOCS_DIR / "data_sources.md"
     if ds.exists():
-        for name, content in data_sources_auto(est).items():
+        for name, content in data_sources_auto(est, s).items():
             fill_auto(ds, name, content)

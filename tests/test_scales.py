@@ -21,7 +21,7 @@ def test_transitions_and_caps(allianz):
     assert allianz.up(5) == 9 and allianz.down(5) == 4
     assert allianz.up(16) == 18 and allianz.up(18) == 18  # cap at the top
     assert allianz.down(1) == 1  # floor at the bottom
-    assert allianz.premium(5, 2000) == pytest.approx(920.0)  # Lea pays CHF 920
+    assert allianz.premium(5, 2000) == pytest.approx(920.0)  # level 5 pays CHF 920
 
 
 def test_every_scale_file_loads(scales):

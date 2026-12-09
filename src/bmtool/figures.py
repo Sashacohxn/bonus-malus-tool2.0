@@ -125,7 +125,7 @@ def analysis_figures(res: dict[str, Any], est: dict[str, Any]) -> None:
     ax.legend(loc="upper left", ncol=2)
     save(fig, FIGURES_DIR / "threshold_vs_horizon.png")
 
-    # Decomposition at Lea's horizon
+    # Decomposition at Hector's horizon
     dec = res["decomposition"]["allianz_t"]
     fig, ax = plt.subplots(figsize=(7.4, 4.6))
     styles = [
@@ -187,8 +187,8 @@ def analysis_figures(res: dict[str, Any], est: dict[str, Any]) -> None:
     ax.set_yticks(range(len(bars)))
     ax.set_yticklabels([b["label"] for b in bars], fontsize=8)
     ax.xaxis.set_major_formatter(CHF_FMT)
-    ax.set_xlabel("Optimal threshold for Lea (CHF): value at low / high setting")
-    ax.set_title("Sensitivity of Lea's threshold (Allianz level 5, 10 years)")
+    ax.set_xlabel("Optimal threshold for Hector (CHF): value at low / high setting")
+    ax.set_title(f"Sensitivity of Hector's threshold (Allianz level {res['inputs']['level']}, {res['inputs']['horizon']} years)")
     ax.set_xlim(right=ax.get_xlim()[1] + 0.12 * (ax.get_xlim()[1] - ax.get_xlim()[0]))
     ax.grid(axis="y", visible=False)
     save(fig, FIGURES_DIR / "sensitivity_tornado.png")
@@ -253,8 +253,8 @@ def analysis_figures(res: dict[str, Any], est: dict[str, Any]) -> None:
     ax.grid(axis="y", visible=False)
     save(fig, FIGURES_DIR / "simulation_costs.png")
 
-    # Lea's premium paths
-    lea = res["lea"]
+    # Hector's premium paths
+    lea = res["hector"]
     fig, ax = plt.subplots(figsize=(7.0, 4.2))
     yrs = np.arange(1, len(lea["premium_path_report"]) + 1)
     ax.step(yrs, lea["premium_path_report"], where="mid", color=RULE_COLORS["B1"], label="Report (insurer pays CHF {:,.0f})".format(lea["claim"]))
@@ -262,6 +262,6 @@ def analysis_figures(res: dict[str, Any], est: dict[str, Any]) -> None:
     ax.yaxis.set_major_formatter(CHF_FMT)
     ax.set_xlabel("Policy year after the claim (assuming no further claim)")
     ax.set_ylabel("Annual premium (CHF)")
-    ax.set_title("Lea: premium paths with and without reporting")
+    ax.set_title("Hector: premium paths with and without reporting")
     ax.legend(loc="upper right")
-    save(fig, FIGURES_DIR / "lea_premium_paths.png")
+    save(fig, FIGURES_DIR / "hector_premium_paths.png")

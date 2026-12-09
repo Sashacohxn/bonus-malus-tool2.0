@@ -6,7 +6,7 @@ Each course requirement (brief §2.1) and each TA point (brief §2.2) is mapped 
 
 | # | Requirement | Where it is satisfied |
 |---|---|---|
-| 1 | Useful financial decision: specific user, decision, situation, clear output | Positioning sentence (README, app header, `plan_for_TA.md`). Léa's story (README; `methodology.md` §11). App **Decision** tab: recommendation card, threshold, costs, saving, premium paths. |
+| 1 | Useful financial decision: specific user, decision, situation, clear output | Positioning sentence (README, app header, `plan_for_TA.md`). Hector's story (README; `methodology.md` §11). App **Decision** tab: recommendation card, threshold, costs, saving, premium paths. |
 | 2a | Need: at least two credible sources documenting the problem | `literature.md` § "Sources documenting the need": Allianz advice page, Comparis, VZ VermögensZentrum, TCS |
 | 2b | At least two existing alternatives and what each does well | `literature.md`: Allianz rule of thumb, comparison-site guidance, TCS rule, bonus protection, Stiftung Warentest calculator (Germany), products without bonus-malus. Quantified comparison with the insurer rule in `benchmark_comparison.md`. |
 | 2c | Facts vs assumptions vs untested claims | `literature.md` (last paragraph), `limitations.md` ("What we do not claim"), [DATA]/[ESTIMATED]/[ASSUMPTION] labels throughout |
@@ -17,7 +17,7 @@ Each course requirement (brief §2.1) and each TA point (brief §2.2) is mapped 
 | 4b | Cleaning steps and exclusions with row counts | `data_sources.md` §3 (generated cleaning log) and §4–5; `data/processed/cleaning_log.csv` |
 | 4c | Data shared where the licence permits, otherwise reproduction instructions | `data/raw/README.md` (licence notice); `make data` with SHA-256 checksums; SNB file committed |
 | 4d | Every number labelled as data / estimate / assumption | App (coloured badges on every number shown in cards, chips, the gauge and tables; chart values follow their chart title and tab labels; legend in the **Decision** tab and the **Method and data** section of the Details (Q&A) tab); `config/settings.yaml` comments; docs tables |
-| 4e | One result traced end to end from raw rows to output | `data_sources.md` §6 (profile → raw rows → λ̂ → GLM → Léa's threshold); `estimates.json["trace"]` |
+| 4e | One result traced end to end from raw rows to output | `data_sources.md` §6 (profile → raw rows → λ̂ → GLM → Hector's threshold); `estimates.json["trace"]` |
 | 5a | Users never edit code | Streamlit app; custom scales by YAML upload |
 | 5b | At least two financial controls | Sidebar: base premium, claim amount, horizon, discount rate, claim frequency (portfolio / driver profile / own), under-reporting multiplier, repair-cost multiplier, protection price, insurer and level |
 | 5c | Baseline and alternative scenario | **Scenarios** section (Details (Q&A) tab): presets for horizon 2 years, other insurer, frequency ×1.3, System Z, 5 % discount rate, and a custom scenario |

@@ -5,18 +5,18 @@
 defaults:
   discount_rate: 0.02          # [ASSUMPTION] 2 %/year real discount rate
   horizon_years: 10            # [ASSUMPTION] future policy years after the claim year
-  base_premium_chf: 2000       # [ASSUMPTION] Lea's base premium (running example)
+  base_premium_chf: 2000       # [ASSUMPTION] Hector's base premium (running example)
   frequency_multiplier: 1.0    # [ASSUMPTION] under-reporting correction (range 0.5-2.0)
   repair_cost_multiplier: 1.0  # [ASSUMPTION] Swiss vs French claim-cost level
   sub_periods: 12              # [ASSUMPTION] extended model: monthly sub-periods
   protection_price_chf: 75     # [ASSUMPTION] bonus protection price, CHF/year: midpoint of the "around CHF 50 to 100 per year" range quoted by moneyland.ch (no insurer publishes a price)
   protection_price_pct: 0      # [ASSUMPTION] alternative: % of the annual premium
 
-lea:                           # running example of the brief
+hector:                        # running example (presentation)
   scale: allianz_t
-  level: 5                     # 46 % of the base premium
-  base_premium_chf: 2000       # pays CHF 920 per year
-  claim_chf: 1800
+  level: 9                     # 65 % of the base premium
+  base_premium_chf: 2000       # pays CHF 1,300 per year
+  claim_chf: 3800
   horizon_years: 10
 
 validation:

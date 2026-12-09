@@ -6,7 +6,7 @@
 
 > For a Swiss car owner who has just caused a minor accident, our tool helps decide whether to let the insurer pay the claim or reimburse it to keep their bonus level, and whether bonus protection is worth buying, using the insurer's published bonus-malus scale, claim frequency and severity estimated by maximum likelihood on real motor insurance data, and dynamic programming. Compared with the insurer's own rule of thumb, it contributes a level-specific threshold that accounts for the probability of further claims, discounting, the ends of the scale and the driver's horizon.
 
-**Running example.** Léa is at Allianz level 5 (46 %), base premium CHF 2,000, so she pays CHF 920 a year. She damages a parked car and Allianz pays the owner CHF 1,800. Should she reimburse the CHF 1,800 within 30 days to cancel the malus? The accident is always declared. The only decision modelled is whether to **reimburse** within the contractual deadline.
+**Running example.** Hector is at Allianz level 9 (65 %), base premium CHF 2,000, so he pays CHF 1,300 a year. He damages a parked car and Allianz pays the owner CHF 3,800. Should he reimburse the CHF 3,800 within 30 days to cancel the malus? The accident is always declared. The only decision modelled is whether to **reimburse** within the contractual deadline.
 
 ## 2. Model: states, decisions, transitions, timing
 

@@ -142,7 +142,7 @@ def end_to_end_trace(freq_clean: pd.DataFrame, glm: est.GLMFit, est_json: dict[s
         & (raw["VehGas"] == TRACE_PROFILE["VehGas"])
         & raw["Density"].between(lo, hi)
     )
-    s = load_settings()["lea"]
+    s = load_settings()["hector"]
     scale = load_all_scales()[s["scale"]]
     sev = est_json["severity"]["lognormal_chf"]
     r = load_settings()["defaults"]["discount_rate"]
@@ -164,9 +164,9 @@ def end_to_end_trace(freq_clean: pd.DataFrame, glm: est.GLMFit, est_json: dict[s
         "median_density": median_density,
         "app_density": TRACE_APP_DENSITY,
         "lambda_glm": lam_glm,
-        "threshold_lea_portfolio_lambda": thr["portfolio"],
-        "threshold_lea_cell_lambda": thr["cell_mle"],
-        "threshold_lea_glm_lambda": thr["glm"],
+        "threshold_hector_portfolio_lambda": thr["portfolio"],
+        "threshold_hector_cell_lambda": thr["cell_mle"],
+        "threshold_hector_glm_lambda": thr["glm"],
     }
 
 

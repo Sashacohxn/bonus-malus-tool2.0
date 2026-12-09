@@ -144,7 +144,7 @@ Large claims, which are always reported in practice, account for a small share o
 | 4. Cell MLE λ̂ = ΣN/Σe | 0.0640 (s.e. 0.0119) | [ESTIMATED] |
 | 5. GLM prediction for the profile at density 300 (cell median 418); reproducible in the app with 'My driver profile' | 0.0724 | [ESTIMATED] |
 | 6. Portfolio λ̂ used by default | 0.0739 | [ESTIMATED] |
-| 7. Léa's threshold (Allianz level 5, B = 2,000, 10 years, r = 2 %) with the cell / GLM / portfolio λ | CHF 2,497 / CHF 2,515 / CHF 2,518 | [ESTIMATED] |
+| 7. Hector's threshold (Allianz level 9, B = 2,000, 10 years, r = 2 %) with the cell / GLM / portfolio λ | CHF 4,558 / CHF 4,572 / CHF 4,575 | [ESTIMATED] |
 <!-- END AUTO:trace -->
 
 The trace shows how a driver profile maps to raw rows and then to a frequency. It also shows that the threshold changes by only a few francs between the cell estimate, the GLM and the portfolio average. The deterministic malus dominates the threshold.

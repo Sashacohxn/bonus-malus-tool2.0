@@ -20,7 +20,7 @@
 | Base premium constant in real terms; stationary frequency and severity | no published tariff dynamics | the threshold scales with B; the discount rate is a real rate |
 | The driver keeps the policy, or carries the claims history to a new insurer, for H years | Swiss insurers ask for the claims history; the new insurer sets the level again | if a new insurer were more lenient, the true threshold would be lower |
 | Exchange rate: SNB 2025 annual average | the freMTPL2 collection year is undocumented | repair-cost multiplier; severity elasticity of x* ≈ 0.07 |
-| Discount rate 2 % | user's opportunity cost | 0 % → CHF 2,704, 5 % → CHF 2,274 for Léa (tornado) |
+| Discount rate 2 % | user's opportunity cost | 0 % → CHF 4,999, 5 % → CHF 4,040 for Hector (tornado) |
 | Protection price CHF 75/year | no insurer publishes a price; moneyland quotes CHF 50–100 | user input |
 | Claims are reimbursed exactly at the indemnity paid (no fees or interest) | general conditions | – |
 | The deductible is paid in both options | it cancels out of the comparison | X is the amount net of the deductible |

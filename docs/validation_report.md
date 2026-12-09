@@ -77,33 +77,33 @@ The difference between the two rules is a few francs over ten years. It is of th
 - **How often the assumption fails.** With N ~ Poisson(λ), P(N ≥ 2 | N ≥ 1) = 3.65 % at λ̂ = 0.0739, and 10.67 % at 3·λ̂.
 - **Effect on the threshold.** The extended model splits the year into 12 sub-periods; its state is (level, claims already reported). At λ̂ it moves the first-claim threshold by at most CHF 105 (3.5 %) across levels. At 3·λ̂ the shift is at most CHF 310 (9.1 %).
 - **Same model when M = 1.** With one sub-period the extended model reproduces the baseline exactly (`tests/test_model.py`).
-- **Poisson vs negative binomial.** The NB fit implies that individual frequencies are spread out: under Gamma heterogeneity the 10th and 90th percentiles are λ = 0.0023 and λ = 0.1917. A driver who has just had a claim has a posterior expected frequency of 0.174, more than twice λ̂ (credibility updating). At that frequency Léa's threshold becomes CHF 2,707 instead of CHF 2,518.
+- **Poisson vs negative binomial.** The NB fit implies that individual frequencies are spread out: under Gamma heterogeneity the 10th and 90th percentiles are λ = 0.0023 and λ = 0.1917. A driver who has just had a claim has a posterior expected frequency of 0.174, more than twice λ̂ (credibility updating). At that frequency Hector's threshold becomes CHF 4,734 instead of CHF 4,575.
 - **Frequency multiplier (under-reporting).** See V7 and `figures/threshold_vs_frequency_multiplier.png`.
-- **DP solved with negative-binomial claim counts.** The baseline DP uses only q = P(N ≥ 1). Under the fitted NB (α = 1.65, same mean), q = 1 − (1+αλ)^(−1/α) = 0.0673 instead of 0.0712 (claims concentrate on fewer drivers). Solving the DP with this q moves Léa's threshold from CHF 2,518 to CHF 2,509; the largest change across levels is CHF 9. This is the population-average driver; for an *individual* driver the relevant quantity is their own λ (previous bullet).
+- **DP solved with negative-binomial claim counts.** The baseline DP uses only q = P(N ≥ 1). Under the fitted NB (α = 1.65, same mean), q = 1 − (1+αλ)^(−1/α) = 0.0673 instead of 0.0712 (claims concentrate on fewer drivers). Solving the DP with this q moves Hector's threshold from CHF 4,575 to CHF 4,568; the largest change across levels is CHF 9. This is the population-average driver; for an *individual* driver the relevant quantity is their own λ (previous bullet).
 
-## V7 - Sensitivity of Léa's threshold
-Baseline threshold: **CHF 2,518** (Allianz, level 5, 10 future years). Figure: `figures/sensitivity_tornado.png`.
+## V7 - Sensitivity of Hector's threshold
+Baseline threshold: **CHF 4,575** (Allianz, level 9, 10 future years). Figure: `figures/sensitivity_tornado.png`.
 
 | Parameter changed | Low setting | High setting |
 |---|---|---|
-| Claim frequency x0.5 / x2 (under-reporting) | CHF 2,437 | CHF 2,661 |
-| Frequency: 95 % CI of lambda_hat | CHF 2,516 | CHF 2,520 |
-| Driver heterogeneity: Gamma 10th / 90th pct of lambda (NB) | CHF 2,355 | CHF 2,736 |
-| Discount rate 0 % / 5 % | CHF 2,704 | CHF 2,274 |
-| Horizon 5 / 20 years | CHF 1,981 | CHF 2,557 |
-| Claim size: repair-cost multiplier x0.5 / x2 | CHF 2,424 | CHF 2,653 |
-| EUR/CHF rate of 2025 / of 2005 (data year unknown) | CHF 2,518 | CHF 2,613 |
-| Claim-size dispersion sigma x0.75 / x1.25 | CHF 2,483 | CHF 2,545 |
-| Scale: Mobiliar at the level with the closest % (vs Allianz) | CHF 2,729 | CHF 2,518 |
-| Several claims per year (extended model, first claim in month 1 / 12) | CHF 2,534 | CHF 2,522 |
+| Claim frequency x0.5 / x2 (under-reporting) | CHF 4,511 | CHF 4,694 |
+| Frequency: 95 % CI of lambda_hat | CHF 4,573 | CHF 4,576 |
+| Driver heterogeneity: Gamma 10th / 90th pct of lambda (NB) | CHF 4,449 | CHF 4,760 |
+| Discount rate 0 % / 5 % | CHF 4,999 | CHF 4,040 |
+| Horizon 5 / 20 years | CHF 2,991 | CHF 4,900 |
+| Claim size: repair-cost multiplier x0.5 / x2 | CHF 4,494 | CHF 4,730 |
+| EUR/CHF rate of 2025 / of 2005 (data year unknown) | CHF 4,575 | CHF 4,679 |
+| Claim-size dispersion sigma x0.75 / x1.25 | CHF 4,527 | CHF 4,623 |
+| Scale: Mobiliar at the level with the closest % (vs Allianz) | CHF 4,416 | CHF 4,575 |
+| Several claims per year (extended model, first claim in month 1 / 12) | CHF 4,590 | CHF 4,580 |
 
 Elasticities of x* at the baseline, by finite differences of ±10 %:
 
-- claim frequency: 0.061;
-- mean claim size: 0.067;
-- σ: 0.049.
+- claim frequency: 0.027;
+- mean claim size: 0.036;
+- σ: 0.043.
 
-**Honest finding.** The TA expected the threshold to depend far more on frequency than on severity. At Léa's level and horizon the two elasticities are of the *same order*, and both are small. The threshold is mostly the deterministic malus. Future claims enter only through second-order effects: the chance of paying a further malus from a higher level, and the option to reimburse future claims. Severity enters only through those same future claims. The horizon and the discount rate move the threshold much more than either. The heterogeneity bar of the tornado is wide only because the spread of individual frequencies between drivers is very large (10th to 90th percentile: a factor of about 80), not because the threshold is more sensitive to frequency than to claim size.
+**Honest finding.** The TA expected the threshold to depend far more on frequency than on severity. At Hector's level and horizon the two elasticities are of the *same order*, and both are small. The threshold is mostly the deterministic malus. Future claims enter only through second-order effects: the chance of paying a further malus from a higher level, and the option to reimburse future claims. Severity enters only through those same future claims. The horizon and the discount rate move the threshold much more than either. The heterogeneity bar of the tornado is wide only because the spread of individual frequencies between drivers is very large (10th to 90th percentile: a factor of about 80), not because the threshold is more sensitive to frequency than to claim size.
 
 ## V8 - Invalid inputs
 Each case below goes through `bmtool.inputs.validate_inputs`, the function the app uses, or through the scale-file validator. None of them raises an exception. The app shows the message and does not compute.

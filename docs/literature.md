@@ -35,7 +35,7 @@ The insurer and institutional documents (Allianz Suisse, Mobiliar and BaloiseDir
 **What each alternative does well and where our tool adds value:**
 - *The insurer's rule (Allianz)* is simple and transparent, and it is right for most drivers in the lower half of the scale. It ignores the horizon, discounting and further claims, and it stops summing too early. Our regret maps show for whom this matters.
 - *The comparison sites and the TCS* give good qualitative advice but no level-specific number.
-- *Bonus protection* removes the decision for one claim per year. Our tool prices it, and finds it worth about CHF 42 per year at Léa's level at the estimated frequency.
+- *Bonus protection* removes the decision for one claim per year. Our tool prices it, and finds it worth about CHF 44 per year at Hector's level at the estimated frequency.
 - *Stiftung Warentest's calculator* is the closest tool, but it covers the German system only.
 
 **Documented facts vs assumptions vs untested claims.**

@@ -8,8 +8,8 @@ The project is **this repository**. Every number in the app, the offline demo (`
 |---|---|---|
 | Claim frequency λ̂ | 0.07388 claims/year (95 % CI 0.0730–0.0748) | ESTIMATED |
 | Claim size X | lognormal, μ = 6.7826, σ = 1.1284 (CHF), median ≈ CHF 882 | ESTIMATED |
-| Léa | Allianz level 5, base CHF 2,000, claim CHF 1,800, 10 years, r = 2 % | ASSUMPTION |
-| Léa's optimal threshold | CHF 2,518 → reimburse, saving ≈ CHF 718 | ESTIMATED |
+| Hector | Allianz level 9, base CHF 2,000, claim CHF 3,800, 10 years, r = 2 % | ASSUMPTION |
+| Hector's optimal threshold | CHF 4,575 → reimburse, saving ≈ CHF 775 (insurer rule CHF 3,040 → report) | ESTIMATED |
 | Allianz rule of thumb | CHF 2,040 | DATA |
 | Hand check (1 future year) | CHF 450.98 (level 5), CHF 313.73 (level 1) | – |
 
@@ -33,11 +33,11 @@ Effect on the result: the threshold is not very sensitive to λ (elasticity ≈ 
 - **GLM?** Poisson GLM with offset ln e (driver age, vehicle age, power, fuel, density) gives the "driver profile" frequency in the app.
 - **Long run?** Infinite horizon by value iteration, checked by the linear solve V = (I − βP)⁻¹c; stationary distribution = left eigenvector of P.
 - **Other insurers?** Mobiliar (+5, 25 levels) and BaloiseDirect are configured; System Z (no bonus-malus) → always report.
-- **Bonus protection?** Worth ≈ CHF 42/year at Léa's level vs CHF 50–100 price → not worth it.
+- **Bonus protection?** Worth ≈ CHF 44/year at Hector's level vs CHF 50–100 price → not worth it.
 - **Validation?** V1 hand calculation, V2 brute force over 16,384 policies, V3 Monte Carlo 200,000 histories, V4 structure, V8 invalid inputs.
 
 ## 4. Day-of-presentation checklist
 
-1. On the presentation laptop, the day before: `make setup` (or `pip install -e .`), then `streamlit run app/streamlit_app.py`. Check that Léa's verdict shows CHF 2,518.
+1. On the presentation laptop, the day before: `make setup` (or `pip install -e .`), then `streamlit run app/streamlit_app.py`. Check that Hector's verdict shows CHF 4,575.
 2. Backup without Python: double-click `app/offline_demo.html` (works offline, same model and numbers).
 3. Last backup: screenshots of the three demo steps.

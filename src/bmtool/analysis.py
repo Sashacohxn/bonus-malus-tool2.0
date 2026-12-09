@@ -76,7 +76,7 @@ def _equivalent_level(scale: Scale, pct: float) -> int:
 # ---------------------------------------------------------------------------
 # Analyses
 # ---------------------------------------------------------------------------
-def lea_case(scale: Scale, inp: ModelInputs, level: int, claim: float, H: int) -> dict[str, Any]:
+def example_case(scale: Scale, inp: ModelInputs, level: int, claim: float, H: int) -> dict[str, Any]:
     """Recommendation, costs and premium paths for the running example."""
     dp = solve_finite(scale, inp, H)
     x_star = dp.threshold(level, H)
@@ -200,7 +200,7 @@ def regret_maps(scale: Scale, inp: ModelInputs, level: int) -> dict[str, Any]:
 
 
 def sensitivity(scales: dict[str, Scale], inp: ModelInputs, level: int, H: int, est: dict[str, Any]) -> dict[str, Any]:
-    """Tornado data for Lea's threshold, elasticities and under-reporting curve."""
+    """Tornado data for Hector's threshold, elasticities and under-reporting curve."""
     allianz = scales["allianz_t"]
 
     def thr(i: ModelInputs, sc: Scale = allianz, lvl: int = level, h: int = H) -> float:
@@ -478,7 +478,7 @@ def run_analysis() -> dict[str, Any]:
     scales = load_all_scales(usable_only=True)
     allianz = scales["allianz_t"]
     d = s["defaults"]
-    lea = s["lea"]
+    lea = s["hector"]
     lam = baseline_frequency(est)
     sev = baseline_severity(est, d["repair_cost_multiplier"])
     inp = ModelInputs(float(lea["base_premium_chf"]), lam * d["frequency_multiplier"], sev, float(d["discount_rate"]))
@@ -486,12 +486,12 @@ def run_analysis() -> dict[str, Any]:
     price = ProtectionPrice(fixed_chf=float(d["protection_price_chf"]), pct_of_premium=float(d["protection_price_pct"]))
 
     res: dict[str, Any] = {"inputs": {"base_premium": inp.base_premium, "lambda": inp.claim_frequency, "mu_chf": sev.mu, "sigma": sev.sigma, "discount_rate": inp.discount_rate, "horizon": H, "level": lvl, "claim": lea["claim_chf"]}}
-    res["lea"] = lea_case(allianz, inp, lvl, float(lea["claim_chf"]), H)
-    # Mobiliar comparison for Lea: level with the closest premium percentage
+    res["hector"] = example_case(allianz, inp, lvl, float(lea["claim_chf"]), H)
+    # Mobiliar comparison for Hector: level with the closest premium percentage
     if "mobiliar" in scales:
         mob = scales["mobiliar"]
         lvl_m = _equivalent_level(mob, allianz.percentages[lvl - 1])
-        res["lea_mobiliar"] = lea_case(mob, inp, lvl_m, float(lea["claim_chf"]), H)
+        res["hector_mobiliar"] = example_case(mob, inp, lvl_m, float(lea["claim_chf"]), H)
     res["thresholds"] = {sid: thresholds_by_level(sc, inp, H) for sid, sc in scales.items() if sc.n_levels > 1}
     res["threshold_vs_horizon"] = threshold_vs_horizon(allianz, inp, HIGHLIGHT_LEVELS)
     res["decomposition"] = {sid: decomposition(sc, inp, H) for sid, sc in scales.items() if sc.n_levels > 1}
