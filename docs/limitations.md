@@ -51,12 +51,12 @@ For each limitation we say what it is, **why we did not (or could not) remove it
 **2.4 Discount rate of 2 %.**
 - *The limit.* The rate is a choice, not an estimate.
 - *Why.* It is each person's own opportunity cost, so it cannot be estimated for everybody. The user can change it.
-- *How much it matters.* Moderately: Hector's threshold is CHF 4,999 at 0 % and 4,040 at 5 %, same decision.
+- *How much it matters.* Little: Hector's threshold is CHF 4,999 at 0 % and 4,040 at 5 %, same decision.
 
 **2.5 The horizon is entered by the user.**
 - *The limit.* How many years the driver keeps the policy is the input that moves the threshold most.
 - *Why.* Only the driver knows when they will sell the car or stop driving. Making the answer depend on it is the point of the tool.
-- *How much it matters.* A lot, on purpose: with 6 years left instead of 10, Hector's advice flips.
+- *How much it matters.* It is the input that matters most, on purpose: with 6 years left instead of 10, Hector's advice flips.
 
 **2.6 Observation period = policy year.**
 - *The limit.* At Allianz the period that counts ends 3 months before the policy's renewal; we align the two.
