@@ -2,44 +2,94 @@
 
 > **Disclaimer.** This is an educational tool developed for an MSc course (HEC Lausanne). It is not insurance, financial or legal advice. Always declare an accident to your insurer. The tool only addresses the decision to **reimburse** an indemnity within the contractual deadline.
 
-## When not to rely on the tool
+For each limitation we say what it is, **why we did not (or could not) remove it**, and **how much it matters**. Numbers are for the running example (Hector: Allianz level 9, base premium CHF 2,000, claim CHF 3,800, 10 years), whose optimal threshold is CHF 4,575.
 
-- **Accidents with injuries** and **large claims** (tens of thousands of francs). Bodily-injury claims develop over years, and reserves are revised. The amount to reimburse is not known within 30 days.
-- **Legal obligations.** The accident must always be declared. Hiding it is a breach of contract and can void the cover. The tool never suggests not declaring.
-- **Insurers or scales not configured**, special contracts (fleets, leasing packages, young-driver products), or conditions that differ from the published general conditions. Check your policy and upload your own scale (YAML) if needed.
-- **Drivers whose risk differs strongly from the data population** (new drivers, professional drivers, very high mileage), unless you adjust the claim frequency.
-- **After the deadline** (30 days at Allianz, Mobiliar and BaloiseDirect). At Allianz the deadline runs from the settlement notice; check the wording for your insurer.
-- **Collision (casco) claims.** We model liability only. Collision has its own level, and its claims distribution is not in our data.
+## 1. Data
 
-## Modelling assumptions [ASSUMPTION]
+**1.1 French data for a Swiss decision.**
+- *The limit.* Claim frequency and claim size are estimated on 668,626 French policies (freMTPL2), not on Swiss drivers. Traffic, repair prices and claims practice differ.
+- *Why we did not fix it.* We could not: no public Swiss claim-frequency data exists. We searched SVV/ASA, FINMA, the Federal Statistical Office, insurers' annual reports and Swiss Re. Data from another European country would not be Swiss either.
+- *How much it matters.* Little. Halving or doubling the frequency moves Hector's threshold only between CHF 4,511 and 4,694; doubling claim sizes gives CHF 4,730. His decision never changes. The user can adjust the frequency and a repair-cost multiplier.
 
-| Assumption | Why | Effect / sensitivity |
-|---|---|---|
-| Observation period aligned with the policy year | simplicity (Allianz: 12 months ending 3 months before expiry) | a claim at the end of the year is charged one year later in reality; second-order effect through discounting |
-| At most one claim per year (baseline) | tractable Bellman equation | fails in 3.6 % of claim years at λ̂; the extended model moves thresholds by ≤ 3.5 % (V6) |
-| Base premium constant in real terms; stationary frequency and severity | no published tariff dynamics | the threshold scales with B; the discount rate is a real rate |
-| The driver keeps the policy, or carries the claims history to a new insurer, for H years | Swiss insurers ask for the claims history; the new insurer sets the level again | if a new insurer were more lenient, the true threshold would be lower |
-| Exchange rate: SNB 2025 annual average | the freMTPL2 collection year is undocumented | repair-cost multiplier; severity elasticity of x* ≈ 0.07 |
-| Discount rate 2 % | user's opportunity cost | 0 % → CHF 4,999, 5 % → CHF 4,040 for Hector (tornado) |
-| Protection price CHF 75/year | no insurer publishes a price; moneyland quotes CHF 50–100 | user input |
-| Claims are reimbursed exactly at the indemnity paid (no fees or interest) | general conditions | – |
-| The deductible is paid in both options | it cancels out of the comparison | X is the amount net of the deductible |
+**1.2 Reported claims, not accidents (under-reporting).**
+- *The limit.* French drivers also have a bonus-malus and avoid reporting small claims. The data therefore understate how often accidents happen, and overstate the average claim size.
+- *Why we did not fix it.* We could not: the unreported accidents are, by definition, not in any dataset. This is exactly the behaviour our tool models.
+- *How much it matters.* Little: the threshold rises only slowly with frequency (elasticity ≈ 0.03 for Hector). The sidebar has a frequency multiplier from ×0.5 to ×2 to test it.
 
-## Data limitations and biases
+**1.3 Liability only, no collision (casco) cover.**
+- *The limit.* The tool models third-party liability. Damage to your own car is not included.
+- *Why we did not include it.* Our data contain liability claims only, so we have no data to estimate collision claims. Also, at Allianz collision has its own bonus level, so it is a separate decision.
+- *How much it matters.* It is outside the scope: the tool answers the liability question only.
 
-1. **French data, Swiss decision.** No public Swiss claim-frequency statistic was found (SVV/ASA, FINMA, BFS, insurers' reports, Swiss Re were searched). Claim frequency and severity therefore come from the French freMTPL2 portfolio. Swiss traffic, prices and claims practice differ. The repair-cost and frequency multipliers let the user adjust.
-2. **Reported claims, not accidents (under-reporting).** French drivers also face a bonus-malus system and avoid reporting small claims (Walhin & Paris, 2000). So:
-   - the observed frequency **understates** the true accident frequency;
-   - observed amounts are **biased upwards**.
+**1.4 Removed policies (data errors).**
+- *The limit.* We removed 9,387 policies (1.4 % of the data).
+- *Why we removed them.* Their claim counts are clearly wrong: every one of them has a claim, at 1.4 to 4.6 claims per year against 0.07 for everybody else, and 97 % of those claims have no amount. The reference textbook on this dataset (Wüthrich & Merz, 2023) flags the same block.
+- *How much it matters.* Very little: the other standard correction (rebuilding the counts from the claim-amount file) gives the same frequency within 0.3 %. Keeping the wrong rows would overstate the frequency by a third.
 
-   A higher true frequency raises the threshold a little (elasticity ≈ 0.06). Use the multiplier m ∈ [0.5, 2].
-3. **Unknown period and currency.** The data cover "mostly one year", which is not dated. Amounts are taken to be in EUR, which the source does not state.
-4. **Data errors.** We drop a block of 9,387 policies whose claim counts are not credible, and we cap exposure and claim counts. See `data_sources.md` for row counts and alternative treatments; the corrected alternative (counts rebuilt from freMTPL2sev, as in Wüthrich & Merz) moves λ̂ by 0.3 %. Keeping the artefact block instead would raise λ̂ by 36 %.
-5. **Conventional amounts.** About 45 % of claims sit at fixed IRSA-IDA conventional amounts. The lognormal is an approximation, but thresholds barely depend on severity.
-6. **Heterogeneity.** The negative binomial fit shows large differences between drivers (α ≈ 1.65). A driver who just had a claim probably has a higher frequency than average; the posterior mean is about 2.4 × λ̂. The tool's portfolio default is a population average. Use the driver profile or your own estimate.
+**1.5 Fixed conventional amounts.**
+- *The limit.* About 45 % of the claims are fixed amounts from French inter-insurer agreements, which the lognormal distribution fits only roughly.
+- *Why we kept the lognormal.* It fits the bulk of the data far better than the alternative we tested (gamma), and it gives a closed formula.
+- *How much it matters.* Little: the threshold depends very little on claim size (see 1.1).
 
-## What we do not claim
+## 2. Model
 
-- We do not claim that the optimal rule beats the insurer's rule by much for typical drivers. It does not: see `benchmark_comparison.md`.
-- We do not claim anything about how often Swiss drivers actually reimburse claims: no data was found.
-- Results for Mobiliar's bonus protection rely on its guide pages, not on its general conditions (`mobiliar.yaml`, `todo_verify`).
+**2.1 At most one claim per year.**
+- *The limit.* The main model ignores a second claim in the same year.
+- *Why we kept it.* It keeps the Bellman equation simple (state = level and years left), as our TA suggested, on condition that we check it. We did: we also built the full model, which splits the year into 12 months and remembers the claims already reported.
+- *How much it matters.* Little: a second claim follows the first in only 3.65 % of cases, and the full model moves the thresholds by at most CHF 105 (Hector: CHF 4,580–4,590). See validation V6.
+
+**2.2 Every driver has the average frequency (by default).**
+- *The limit.* Drivers differ a lot, and someone who just had a claim is probably riskier than average (about 2.4 times).
+- *Why we did not impose it.* The right frequency depends on the person, so we let the user choose: portfolio average, a driver profile (age, car, region) or their own number.
+- *How much it matters.* Moderately: at 2.4 times the average, Hector's threshold is CHF 4,734 instead of 4,575, same decision.
+
+**2.3 Constant base premium.**
+- *The limit.* We assume tariffs do not change over time (in real terms).
+- *Why we did not model it.* No insurer publishes how its tariffs will evolve.
+- *How much it matters.* Little: the threshold is simply proportional to the base premium, which the user enters.
+
+**2.4 Discount rate of 2 %.**
+- *The limit.* The rate is a choice, not an estimate.
+- *Why.* It is each person's own opportunity cost, so it cannot be estimated for everybody. The user can change it.
+- *How much it matters.* Moderately: Hector's threshold is CHF 4,999 at 0 % and 4,040 at 5 %, same decision.
+
+**2.5 The horizon is entered by the user.**
+- *The limit.* How many years the driver keeps the policy is the input that moves the threshold most.
+- *Why.* Only the driver knows when they will sell the car or stop driving. Making the answer depend on it is the point of the tool.
+- *How much it matters.* A lot, on purpose: with 6 years left instead of 10, Hector's advice flips.
+
+**2.6 Observation period = policy year.**
+- *The limit.* At Allianz the period that counts ends 3 months before the policy's renewal; we align the two.
+- *Why.* It keeps the model in whole years.
+- *How much it matters.* Very little: a late claim is charged one year later in reality, which only changes discounting.
+
+**2.7 Changing insurer.**
+- *The limit.* We assume the claims history follows the driver.
+- *Why.* That is Swiss practice: the new insurer asks for it and sets the level again.
+- *How much it matters.* If a new insurer were more lenient, the true threshold would be lower.
+
+## 3. Rules and prices
+
+**3.1 Price of bonus protection (CHF 75 a year).**
+- *The limit.* The price is an assumption.
+- *Why.* No insurer publishes it; moneyland quotes CHF 50–100. The user can enter their own price.
+- *How much it matters.* For Hector, protection is worth about CHF 44 a year, so it is not worth buying even at CHF 50.
+
+**3.2 Mobiliar rules.**
+- *The limit.* They come from Mobiliar's guide pages, not from its general conditions.
+- *Why.* The general conditions were not available to us. Allianz, our main case, comes from its official conditions.
+
+**3.3 Special contracts.**
+- *The limit.* Fleets, leasing packages and young-driver products are not covered.
+- *Why.* Their rules are not published.
+
+## 4. When not to rely on the tool
+
+- **Accidents with injuries** and **large claims** (tens of thousands of francs): the final amount is not known within 30 days.
+- **After the deadline** (30 days at Allianz, Mobiliar and BaloiseDirect).
+- **Legal questions.** The accident must always be declared; the tool never suggests hiding it.
+- **Your insurer or scale is not configured**, or your contract differs from the published conditions.
+
+## 5. What we do not claim
+
+- For a typical driver low on the scale with a long horizon, the insurer's rule of thumb is almost as good as ours. The optimal rule matters most higher on the scale and with short horizons (see `benchmark_comparison.md`).

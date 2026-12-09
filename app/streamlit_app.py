@@ -1185,31 +1185,73 @@ with tabs[2], st.expander("📐 Method and data: Bellman equation, threshold rul
 # ---------------------------------------------------------------------------
 # Tab 7: Limitations
 # ---------------------------------------------------------------------------
-with tabs[2], st.expander("⚠️ Limitations: when not to rely on the tool"):
-    section("06 / Model limitations", "When not to rely on the tool", "Scope, assumptions and known biases")
-    c1, c2 = st.columns(2)
-    with c1:
-        st.markdown(
-            """
-#### Do not rely on this tool when
-- the accident caused **injuries**, or the claim is **large** (tens of thousands of francs): talk to your insurer;
-- you are unsure about **legal obligations**: the accident must always be declared, and the tool only covers reimbursing within the contractual deadline;
-- your insurer or scale is **not configured**, or your contract differs from the published conditions (special contracts, fleets);
-- your **risk differs strongly** from the data population (new driver, professional driver, very high mileage), unless you adjust the frequency;
-- the **deadline has passed** (30 days at Allianz, Mobiliar and BaloiseDirect).
-            """
-        )
-    with c2:
-        st.markdown(
-            """
-#### Main assumptions and biases
-- Claim frequency and severity come from **French** motor-liability data (freMTPL2), since no public Swiss equivalent exists. They count **reported** claims only, so the true accident frequency is understated (use the under-reporting multiplier).
-- The observation period is aligned with the policy year. The base premium is constant in real terms. Only **liability** cover is modelled; collision has its own level.
-- Changing insurer does not erase your history: the new insurer sets your level again from your claims history.
-- At most one claim per year in the baseline model; the extended model relaxes this.
-- The claim amount is what the insurer pays net of your deductible, since the deductible is paid either way.
-            """
-        )
+with tabs[2], st.expander("⚠️ Limitations: what the tool does not do, and why"):
+    section("06 / Model limitations", "What the tool does not do, and why", "Each limitation, why we did not or could not remove it, and how much it matters")
+    import html as _html
+    import re as _re
+
+    def _md(s: str) -> str:
+        s = _html.escape(s.strip())
+        s = _re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+        s = _re.sub(r"\*(.+?)\*", r"<i>\1</i>", s)
+        return _re.sub(r"`(.+?)`", r"<code>\1</code>", s)
+
+    def _level(impact: str) -> tuple[str, str]:
+        i = impact.lower()
+        if i.startswith(("very little", "little")):
+            return "Low impact", "#7CD992"
+        if i.startswith("moderately"):
+            return "Moderate impact", "#F2C46B"
+        if i.startswith("a lot"):
+            return "High impact, on purpose", "#FF8A8A"
+        if "outside the scope" in i:
+            return "Out of scope", "#7CC4E4"
+        return "", ""
+
+    st.markdown("""<style>
+      .lim{padding:14px 16px;border-radius:14px;border:1px solid rgba(124,196,228,.18);background:rgba(5,10,18,.55);margin-bottom:12px}
+      .lim .hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px}
+      .lim .ti{font-weight:700;color:#fff;font-size:1rem}
+      .lim .bd{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 9px;border-radius:999px;border:1px solid;white-space:nowrap}
+      .lim .row{font-size:.9rem;color:#C4CCD2;margin-top:8px;line-height:1.45}
+      .lim .lb{display:block;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7CC4E4;margin-bottom:1px}
+      .limgrp{margin:18px 0 8px;font-weight:700;color:#fff;font-size:1.15rem}
+      .limnote{font-size:.9rem;color:#C4CCD2}
+    </style>""", unsafe_allow_html=True)
+
+    _lim = (Path(__file__).resolve().parents[1] / "docs" / "limitations.md").read_text(encoding="utf-8")
+    _groups = _re.split(r"\n## ", _lim)
+    st.markdown("<div class='limnote'>Every model simplifies. For each limitation: what it is, why we did not (or could not) remove it, "
+                "and how much it changes the result for the running example (Hector, threshold CHF 4,575). "
+                "Educational tool, not insurance, financial or legal advice. Always declare an accident.</div>", unsafe_allow_html=True)
+    for g in _groups[1:]:
+        title, body = g.split("\n", 1)
+        st.markdown(f"<div class='limgrp'>{_html.escape(title.strip())}</div>", unsafe_allow_html=True)
+        items = _re.split(r"\n(?=\*\*\d+\.\d+ )", "\n" + body)
+        cards = []
+        for it in items:
+            m = _re.match(r"\s*\*\*(\d+\.\d+ .+?)\.?\*\*\s*\n(.*)", it, _re.S)
+            if not m:
+                bullets = [l[2:] for l in it.strip().splitlines() if l.startswith("- ")]
+                if bullets:
+                    st.markdown("<div class='lim'>" + "".join(f"<div class='row'>• {_md(x)}</div>" for x in bullets) + "</div>", unsafe_allow_html=True)
+                continue
+            rows, badge = [], ""
+            for line in m.group(2).strip().splitlines():
+                mm = _re.match(r"- \*(.+?)\.\*\s*(.*)", line.strip())
+                if not mm:
+                    continue
+                lab, txt = mm.group(1), mm.group(2)
+                lab = {"The limit": "The limit", "How much it matters": "Impact"}.get(lab, "Why")
+                if lab == "Impact":
+                    name, col = _level(txt)
+                    if name:
+                        badge = f"<span class='bd' style='color:{col};border-color:{col}'>{name}</span>"
+                rows.append(f"<div class='row'><span class='lb'>{lab}</span><span>{_md(txt)}</span></div>")
+            cards.append(f"<div class='lim'><div class='hd'><span class='ti'>{_html.escape(m.group(1))}</span>{badge}</div>{''.join(rows)}</div>")
+        cols = st.columns(2)
+        for k, c in enumerate(cards):
+            cols[k % 2].markdown(c, unsafe_allow_html=True)
 
 st.markdown(
     "<div class='footer'><strong>Educational financial decision tool · calibrated on historical French reported claims (freMTPL2).</strong> "
