@@ -29,7 +29,7 @@ Each course requirement (brief §2.1) and each TA point (brief §2.2) is mapped 
 | 6c | Extreme and invalid inputs | V4 (`tests/test_structure.py`: zero damage, CHF 10⁹ damage, caps); V8 |
 | 6d | Effect of a key modelling assumption | V6 (at most one claim per year vs the extended model; Poisson vs NB; frequency multiplier) in `validation_report.md` |
 | 6e | Explicit statement of when not to rely on the tool | `limitations.md`; app **Limitations** section (Details (Q&A) tab) |
-| 7 | AI comparison: prompt and template, no simulated answer | `ai_comparison_template.md` (prompt and empty fields; the answer is left to the team) |
+| 7 | AI comparison | `ai_comparison_template.md`: ChatGPT and Claude Opus 5.5, two prompts each, verbatim answers, comparison and discussion; summary in the app (Details tab) |
 
 ## TA requirements (Paul)
 
