@@ -1083,7 +1083,7 @@ with tabs[0]:
 # Details tab: material for questions
 # ---------------------------------------------------------------------------
 with tabs[2]:
-    st.caption("Material for questions: validation, method and data, limitations. Open a section when you need it. "
+    st.caption("Material for questions: validation, method and data, AI comparison, limitations. Open a section when you need it. "
                "To compare scenarios, change any assumption in the sidebar: the results update instantly.")
 
 # ---------------------------------------------------------------------------
@@ -1181,6 +1181,81 @@ with tabs[2], st.expander("📐 Method and data: Bellman equation, threshold rul
             kpi("EUR → CHF", f"{EST['eur_chf']['rate']:.4f}", "ASSUMPTION", f"SNB annual average {EST['eur_chf']['year']} (data year undocumented)"),
         ])
         st.caption("Sources, cleaning log and end-to-end trace: `docs/data_sources.md`.")
+
+# ---------------------------------------------------------------------------
+# AI comparison (course guideline 7)
+# ---------------------------------------------------------------------------
+with tabs[2], st.expander("🤖 AI comparison: what does a general AI assistant answer?"):
+    st.markdown(
+        "We asked two general AI assistants, **ChatGPT** (free version, logged out) and **Claude Opus 5.5** (incognito), "
+        "Hector's question on 10 December 2026, with no memory, no history and no files. "
+        "We used **two prompts**: a *realistic* one, as an ordinary driver would ask it with only the facts they know, "
+        "and a *full-information* one that also gives the whole Allianz scale and rules. "
+        "Each prompt was given to both assistants: **four tests** in all."
+    )
+    st.markdown("**Prompt 1: realistic user**")
+    st.code(
+        "I'm insured with Allianz in Switzerland, at bonus level 9, base premium CHF 2,000. Allianz just paid CHF 3,800 "
+        "for an accident I caused. I'll keep my car about 10 years. Should I reimburse it to keep my bonus? "
+        "Give a threshold and explain your calculation.",
+        language=None, wrap_lines=True,
+    )
+    st.markdown("**Prompt 2: full information**")
+    st.code(
+        'I live in Switzerland and my car is insured with Allianz Suisse. Their bonus-malus scale ("system T") has 18 levels, '
+        "with premiums of 30, 34, 38, 42, 46, 50, 55, 60, 65, 70, 80, 90, 100, 120, 140, 160, 200 and 240 % of the base premium "
+        "for levels 1 to 18.\n\nThe rules:\n- After a claim-free year my level goes down by 1 (the minimum is level 1).\n"
+        "- Each claim the insurer pays moves me up 4 levels (the maximum is level 18).\n"
+        "- If I reimburse the amount the insurer paid within 30 days of the settlement notice, the claim does not affect my level.\n\n"
+        "I am at level 9 (65 %), and my base premium is CHF 2,000, so I pay CHF 1,300 per year. I damaged a parked car, "
+        "and Allianz paid the owner CHF 3,800. I expect to keep insuring a car for another 10 years.\n\n"
+        "Should I reimburse the CHF 3,800 to keep my bonus, or let the insurer pay? Please give:\n"
+        "1. your recommendation;\n2. the claim amount above which reporting would be better (my \"threshold\");\n"
+        "3. how you computed it, including your assumptions about future accidents and discounting;\n"
+        "4. whether buying bonus protection would be worth it for me.",
+        language=None, wrap_lines=True,
+    )
+    st.markdown("**Results of the four tests** (verbatim answers: `docs/ai_comparison_template.md`)")
+    st.markdown(
+        "| | ChatGPT, realistic | ChatGPT, full info | Claude, realistic | Claude, full info | **This tool** |\n"
+        "|---|---|---|---|---|---|\n"
+        "| Recommendation | **Do not reimburse ✗** | Reimburse ✓ | Reimburse ✓ | Reimburse ✓ | **Reimburse** |\n"
+        "| Threshold (10 years) | **CHF 1,600** | CHF 4,860 | CHF 4,860 | ≈ CHF 4,530 | **CHF 4,575** |\n"
+        "| **Gap with the tool's threshold** | **−2,975 (−65 %)** | +285 (+6 %) | +285 (+6 %) | −45 (−1 %) | – |\n"
+        "| How the threshold is obtained | extra premiums over 4 years vs *staying* at level 9 | extra premiums over 10 years, simply added | same as left | extra premiums over 10 years, discounted | Bellman equation: discounted, future claims from data, optimal future decisions |\n"
+        "| Saving announced | none (advises against) | CHF 1,060 | CHF 1,060 | ≈ CHF 700 | **CHF 775** |\n"
+        "| Path without the accident | **stays at level 9 ✗** | correct | correct | correct | correct |\n"
+        "| Horizon used | **4 years ✗** | 10 years | 10 years | 10 years | 10 years |\n"
+        "| Discounting | no | no | no | **yes** (2 %) | yes (2 %) |\n"
+        "| Future claims | no | no | mentioned only | guessed: +50–150 | yes (λ̂ by MLE) |\n"
+        "| Arithmetic | correct | correct | **error at 5 years ✗** | correct | validated |\n"
+        "| Bonus protection | not addressed | no verdict | no verdict | **overvalued ×4** | not worth it (≈ 44/year) |"
+    )
+    st.markdown(
+        "**None of the four thresholds is the tool's threshold.** The AIs do not solve the decision problem: "
+        "they add up the extra premiums along one scenario. CHF 4,860 is exactly what our model gives when discounting "
+        "and future claims are switched off. Adding discounting brings it to CHF 4,445 (−415), and adding future claims "
+        "to **CHF 4,575** (+130). Claude's ≈ CHF 4,530 (full information) is close, but only because discounting "
+        "(which it applied) and future claims (which it only guessed) partly offset each other."
+    )
+    st.markdown(
+        "**Conclusion**\n\n"
+        "- **A first test was discarded.** In an earlier ChatGPT run, the assistant found and used the link to our own "
+        "GitHub repository, so its answer simply repeated our results. That run is biased and is not used here; the four "
+        "tests above were made with no access to our material.\n"
+        "- **What AI does well.** Every test knew the real Allianz rules (+4 levels, −1 per year, 30 days), the arithmetic "
+        "was mostly right, and the assistants raised useful practical checks (base vs actual premium, separate liability "
+        "and collision levels, the 30-day deadline).\n"
+        "- **Where it goes wrong.** Asked like a real driver, ChatGPT compared with *staying* at level 9 and stopped after "
+        "4 years: it advised **not** to reimburse, which costs Hector **CHF 775** in expectation. Three tests out of four "
+        "ignored discounting, none computed future claims from data, Claude made an arithmetic error at 5 years that "
+        "flips the advice there, and the one estimate of bonus protection was about four times too high.\n"
+        "- **With good data and more information, AI gets very close.** Given the full scale and rules, Claude reached a "
+        "threshold within 1 % of ours. The quality of the answer depends on what the user already knows and puts in the "
+        "prompt. The tool brings exactly that: the scale and rules from the insurer's documents, a claim frequency "
+        "estimated on real data, an exact and validated calculation, and the same answer every time, for every level "
+        "and every horizon."
+    )
 
 # ---------------------------------------------------------------------------
 # Tab 7: Limitations
